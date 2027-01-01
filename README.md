@@ -84,6 +84,10 @@ the detailed column definitions and feature ordering are in
 - **1D CNN with attention** learns local patterns from the tokenized SMILES
   sequence. Learned attention pooling weights token positions when forming the
   ligand representation.
+- **Dual-sequence CNN** separately encodes the ligand SMILES and EGFR protein
+  sequence, then combines their learned representations. The protein sequence
+  is constant in this dataset, so its branch represents target context rather
+  than per-record protein variation.
 - **Attention GNN** represents each ligand as atoms connected by bonds. Its
   bond-aware, multi-head graph attention weights neighboring atom messages;
   graph pooling forms a fixed-size ligand representation.

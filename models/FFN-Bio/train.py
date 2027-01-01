@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
+    describe_model_architecture,
     load_data,
     regression_metrics,
     scaffold_split,
@@ -113,6 +114,8 @@ def main() -> None:
     epochs_without_improvement = 0
     for epoch in range(args.epochs):
         model.train()
+        train_loss_total = 0.0
+        train_example_count = 0
         for batch_features, batch_labels in loader:
             batch_features = batch_features.to(device)
             batch_labels = batch_labels.to(device)
@@ -120,12 +123,18 @@ def main() -> None:
             loss = loss_function(model(batch_features), batch_labels)
             loss.backward()
             optimizer.step()
+            train_loss_total += loss.item() * len(batch_labels)
+            train_example_count += len(batch_labels)
 
         validation_predictions = _predict(model, x_validation, device)
         validation_loss = float(
             mean_squared_error(labels[splits["validation"]], validation_predictions)
         )
-        print(f"epoch={epoch + 1} validation_rmse={validation_loss ** 0.5:.4f}")
+        train_loss = train_loss_total / train_example_count
+        print(
+            f"epoch={epoch + 1} train_loss={train_loss:.4f} "
+            f"validation_rmse={validation_loss ** 0.5:.4f}"
+        )
         if validation_loss < best_loss:
             best_loss = validation_loss
             best_state = {
@@ -168,6 +177,26 @@ def main() -> None:
         validation_metrics,
         test_metrics,
         artifact_name,
+        architecture=describe_model_architecture(
+            model,
+            {
+                "feature_count": len(features),
+                "feature_columns": features,
+                "preprocessing": "StandardScaler fit on training partition",
+            },
+            source_file=Path(__file__),
+        ),
+        training_config={
+            "optimizer": "AdamW",
+            "learning_rate": args.learning_rate,
+            "loss": "MSELoss",
+            "max_epochs": args.epochs,
+            "early_stopping_patience": args.patience,
+            "batch_size": args.batch_size,
+            "seed": 42,
+            "dropout": args.dropout,
+            "device": str(device),
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir} (device: {device})")

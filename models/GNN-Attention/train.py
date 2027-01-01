@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 
 from models.common import (  # noqa: E402
     REPOSITORY_ROOT,
+    describe_model_architecture,
     load_data,
     regression_metrics,
     scaffold_split,
@@ -361,6 +362,8 @@ def main() -> None:
     epochs_without_improvement = 0
     for epoch in range(args.epochs):
         model.train()
+        train_loss_total = 0.0
+        train_example_count = 0
         for atoms, edges, bonds, graph_index, batch_labels in train_loader:
             atoms, edges = atoms.to(device), edges.to(device)
             bonds, graph_index = bonds.to(device), graph_index.to(device)
@@ -370,6 +373,8 @@ def main() -> None:
             loss = loss_function(predictions, batch_labels)
             loss.backward()
             optimizer.step()
+            train_loss_total += loss.item() * len(batch_labels)
+            train_example_count += len(batch_labels)
 
         validation_predictions = _predict(
             model, dataset, splits["validation"], args.batch_size, device
@@ -377,7 +382,11 @@ def main() -> None:
         validation_loss = float(
             np.mean((labels[splits["validation"]] - validation_predictions) ** 2)
         )
-        print(f"epoch={epoch + 1} validation_rmse={validation_loss ** 0.5:.4f}")
+        train_loss = train_loss_total / train_example_count
+        print(
+            f"epoch={epoch + 1} train_loss={train_loss:.4f} "
+            f"validation_rmse={validation_loss ** 0.5:.4f}"
+        )
         if validation_loss < best_loss:
             best_loss = validation_loss
             best_state = {
@@ -421,6 +430,33 @@ def main() -> None:
         validation_metrics,
         test_metrics,
         artifact_name,
+        architecture=describe_model_architecture(
+            model,
+            {
+                "atom_feature_count": ATOM_FEATURES,
+                "bond_feature_count": BOND_FEATURES,
+                "attention_heads": ATTENTION_HEADS,
+                "graph_pooling": ["mean", "max"],
+                "forward_flow": [
+                    "atom feature projection",
+                    "bond-aware multi-head attention message passing",
+                    "residual feed-forward updates",
+                    "mean and max graph pooling",
+                    "regression MLP",
+                ],
+            },
+            source_file=Path(__file__),
+        ),
+        training_config={
+            "optimizer": "AdamW",
+            "learning_rate": args.learning_rate,
+            "loss": "MSELoss",
+            "max_epochs": args.epochs,
+            "early_stopping_patience": args.patience,
+            "batch_size": args.batch_size,
+            "seed": 42,
+            "device": str(device),
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir} (device: {device})")

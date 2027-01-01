@@ -1,0 +1,274 @@
+{
+  "model": "1D-CNN",
+  "artifact": "smiles_cnn.pt",
+  "split": {
+    "strategy": "deterministic Murcko scaffold holdout",
+    "requested_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "partitions": {
+      "train": {
+        "rows": 13738,
+        "unique_molecules": 7740,
+        "unique_scaffolds": 2695
+      },
+      "validation": {
+        "rows": 2944,
+        "unique_molecules": 1493,
+        "unique_scaffolds": 574
+      },
+      "test": {
+        "rows": 2944,
+        "unique_molecules": 1601,
+        "unique_scaffolds": 575
+      }
+    }
+  },
+  "validation_metrics": {
+    "rmse": 1.0711178499344416,
+    "mae": 0.8256860971450806,
+    "r2": 0.32931917905807495
+  },
+  "test_metrics": {
+    "rmse": 1.0737226970785136,
+    "mae": 0.8311803340911865,
+    "r2": 0.3728911876678467
+  },
+  "run_id": "legacy-reconstructed-20270101T122500721902Z",
+  "recorded_at_utc": "2027-01-01T12:25:00.721902+00:00",
+  "architecture": {
+    "implementation": "torch.nn.Module",
+    "model_class": "SmilesCNN",
+    "module_count": 14,
+    "parameter_counts": {
+      "total": 135361,
+      "trainable": 135361
+    },
+    "module_tree": {
+      "class": "SmilesCNN",
+      "config": {},
+      "parameters": 0,
+      "trainable_parameters": 0,
+      "children": [
+        {
+          "name": "embedding",
+          "layer": {
+            "class": "Embedding",
+            "config": {
+              "num_embeddings": 59,
+              "embedding_dim": 64,
+              "padding_idx": 0,
+              "norm_type": 2.0,
+              "scale_grad_by_freq": false,
+              "sparse": false
+            },
+            "parameters": 3776,
+            "trainable_parameters": 3776,
+            "children": []
+          }
+        },
+        {
+          "name": "convolutions",
+          "layer": {
+            "class": "Sequential",
+            "config": {},
+            "parameters": 0,
+            "trainable_parameters": 0,
+            "children": [
+              {
+                "name": "0",
+                "layer": {
+                  "class": "Conv1d",
+                  "config": {
+                    "in_channels": 64,
+                    "out_channels": 128,
+                    "kernel_size": [
+                      5
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "padding": [
+                      2
+                    ],
+                    "dilation": [
+                      1
+                    ],
+                    "transposed": false,
+                    "output_padding": [
+                      0
+                    ],
+                    "groups": 1,
+                    "padding_mode": "zeros"
+                  },
+                  "parameters": 41088,
+                  "trainable_parameters": 41088,
+                  "children": []
+                }
+              },
+              {
+                "name": "1",
+                "layer": {
+                  "class": "ReLU",
+                  "config": {
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "2",
+                "layer": {
+                  "class": "Conv1d",
+                  "config": {
+                    "in_channels": 128,
+                    "out_channels": 128,
+                    "kernel_size": [
+                      5
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "padding": [
+                      2
+                    ],
+                    "dilation": [
+                      1
+                    ],
+                    "transposed": false,
+                    "output_padding": [
+                      0
+                    ],
+                    "groups": 1,
+                    "padding_mode": "zeros"
+                  },
+                  "parameters": 82048,
+                  "trainable_parameters": 82048,
+                  "children": []
+                }
+              },
+              {
+                "name": "3",
+                "layer": {
+                  "class": "ReLU",
+                  "config": {
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "attention",
+          "layer": {
+            "class": "Linear",
+            "config": {
+              "in_features": 128,
+              "out_features": 1
+            },
+            "parameters": 128,
+            "trainable_parameters": 128,
+            "children": []
+          }
+        },
+        {
+          "name": "regressor",
+          "layer": {
+            "class": "Sequential",
+            "config": {},
+            "parameters": 0,
+            "trainable_parameters": 0,
+            "children": [
+              {
+                "name": "0",
+                "layer": {
+                  "class": "Dropout",
+                  "config": {
+                    "p": 0.25,
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "1",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 128,
+                    "out_features": 64
+                  },
+                  "parameters": 8256,
+                  "trainable_parameters": 8256,
+                  "children": []
+                }
+              },
+              {
+                "name": "2",
+                "layer": {
+                  "class": "ReLU",
+                  "config": {
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "3",
+                "layer": {
+                  "class": "Dropout",
+                  "config": {
+                    "p": 0.25,
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "4",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 64,
+                    "out_features": 1
+                  },
+                  "parameters": 65,
+                  "trainable_parameters": 65,
+                  "children": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "input": {
+      "smiles_vocabulary_size": 59,
+      "max_sequence_length": 177,
+      "forward_flow": [
+        "embedding",
+        "two Conv1d/ReLU layers",
+        "attention-weighted pooling",
+        "regression MLP"
+      ]
+    }
+  },
+  "training_config": {
+    "availability": "Not captured in this original run report"
+  },
+  "architecture_snapshot_note": "Reconstructed from the saved artifact and current trainer architecture; neural checkpoints loaded with strict state-dict matching. The original training run did not record a source hash or architecture snapshot."
+}

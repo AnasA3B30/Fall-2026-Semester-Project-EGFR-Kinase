@@ -5,6 +5,7 @@ repository root:
 
 ```powershell
 python .\models\1D-CNN\train.py
+python .\models\CNN-Sequence\train.py
 python .\models\GNN-Attention\train.py
 python .\models\FFN-Bio\train.py
 python .\models\RandomForest-Bio\train.py
@@ -22,9 +23,20 @@ over encoded SMILES positions; the GNN uses bond-aware multi-head attention
 between neighboring atoms. Both architectures expose attention weights for
 later inspection, but this training workflow does not yet export attention-map
 visualizations.
+The separate `CNN-Sequence` trainer consumes both the ligand SMILES tokens and
+the EGFR protein sequence tokens from that same CSV. The protein sequence is
+constant across these records, so its branch represents the fixed target context
+and cannot explain differences between compounds on its own.
 Every script writes its model artifact and `metrics.json` under its model
 folder's `artifacts` directory by default. Override input and output locations
-with `--data` and `--output-dir`.
+with `--data` and `--output-dir`. Each report records the full module/layer
+tree (including dimensions, activations, dropout, attention, and parameter
+counts where applicable), input schema, training configuration, and trainer
+source SHA-256. Every completed run is also saved as a separate JSON record in
+`artifacts/history/`, so later architecture changes do not overwrite prior
+run metadata. Existing model reports are annotated from their saved artifacts;
+their reconstruction provenance is included because their original training
+code hash was not recorded.
 
 ## Evaluation split
 
@@ -34,7 +46,8 @@ belongs to exactly one partition, so rows with the same Murcko scaffold or
 molecule cannot cross the split. Token vocabularies and feature scaling are
 fit on training data only. Validation metrics are for model selection; test
 metrics are the held-out estimate. Metrics reported are RMSE, MAE, and R2 on
-pIC50.
+pIC50. The epoch-based neural trainers print per-epoch training MSE (`train_loss`)
+alongside validation RMSE. The tree models do not use epochs.
 
 The dataset has 19,626 assay records, 10,834 molecule IDs, and 2,042 assays.
 4,049 molecules appear in multiple assays, including one molecule appearing in

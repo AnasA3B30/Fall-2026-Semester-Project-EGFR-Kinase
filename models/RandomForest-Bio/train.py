@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
+    describe_model_architecture,
     load_data,
     regression_metrics,
     scaffold_split,
@@ -88,6 +89,15 @@ def main() -> None:
         validation_metrics,
         test_metrics,
         artifact_name,
+        architecture=describe_model_architecture(
+            model,
+            {
+                "feature_count": len(features),
+                "feature_columns": features,
+            },
+            source_file=Path(__file__),
+        ),
+        training_config={"seed": 42},
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir}")
