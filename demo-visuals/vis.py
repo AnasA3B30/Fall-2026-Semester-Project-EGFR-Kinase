@@ -12,4 +12,5 @@ viewer.zoomTo()
 html = viewer._make_html()
 
 with open("protein_viewer.html", "w") as f:
+
     f.write(html)

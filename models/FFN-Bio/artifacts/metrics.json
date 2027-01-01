@@ -1,0 +1,39 @@
+{
+  "model": "FFN-Bio",
+  "artifact": "ffn_model.pt",
+  "split": {
+    "strategy": "deterministic Murcko scaffold holdout",
+    "requested_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "partitions": {
+      "train": {
+        "rows": 13738,
+        "unique_molecules": 7740,
+        "unique_scaffolds": 2695
+      },
+      "validation": {
+        "rows": 2944,
+        "unique_molecules": 1493,
+        "unique_scaffolds": 574
+      },
+      "test": {
+        "rows": 2944,
+        "unique_molecules": 1601,
+        "unique_scaffolds": 575
+      }
+    }
+  },
+  "validation_metrics": {
+    "rmse": 1.1283942516810637,
+    "mae": 0.8574405908584595,
+    "r2": 0.2556740641593933
+  },
+  "test_metrics": {
+    "rmse": 1.088229005193505,
+    "mae": 0.8436985611915588,
+    "r2": 0.35583192110061646
+  }
+}

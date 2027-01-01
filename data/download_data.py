@@ -2,8 +2,13 @@ import time
 import pandas as pd
 from chembl_webresource_client.settings import Settings
 
+'''
+Used to retrieve and download dataset from global repositories used in real world BioChem research
+'''
+
 # ChEMBL's client defaults to 20 rows per request and reads this setting when
 # the client is imported, so it must be set BEFORE importing new_client.
+
 Settings.Instance().MAX_LIMIT = 1000
 
 from chembl_webresource_client.new_client import new_client

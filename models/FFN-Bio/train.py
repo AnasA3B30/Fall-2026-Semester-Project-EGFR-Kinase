@@ -1,0 +1,177 @@
+"""Train a feed-forward pIC50 regressor on descriptors and Morgan fingerprints."""
+
+import argparse
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+from sklearn.metrics import mean_squared_error
+from sklearn.preprocessing import StandardScaler
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from models.common import (  # noqa: E402
+    FEATURE_COLUMNS,
+    REPOSITORY_ROOT,
+    load_data,
+    regression_metrics,
+    scaffold_split,
+    write_run_metrics,
+)
+
+
+class FeedForwardRegressor(nn.Module):
+    def __init__(self, input_size: int, dropout: float) -> None:
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(input_size, 512),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(512, 128),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(128, 1),
+        )
+
+    def forward(self, features: torch.Tensor) -> torch.Tensor:
+        return self.layers(features).squeeze(-1)
+
+
+def _feature_columns(data) -> list[str]:
+    fingerprint_columns = sorted(
+        (column for column in data.columns if column.startswith("Morgan_")),
+        key=lambda column: int(column.removeprefix("Morgan_")),
+    )
+    if not fingerprint_columns:
+        raise ValueError("No Morgan fingerprint columns were found")
+    return FEATURE_COLUMNS + fingerprint_columns
+
+
+def _predict(
+    model: nn.Module, features: np.ndarray, device: torch.device
+) -> np.ndarray:
+    model.eval()
+    with torch.no_grad():
+        tensor = torch.from_numpy(features).to(device)
+        return model(tensor).cpu().numpy()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=REPOSITORY_ROOT / "data" / "EGFR_Kinase_IC50_Features.csv",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "artifacts",
+    )
+    parser.add_argument("--epochs", type=int, default=150)
+    parser.add_argument("--batch-size", type=int, default=256)
+    parser.add_argument("--patience", type=int, default=15)
+    parser.add_argument("--dropout", type=float, default=0.25)
+    parser.add_argument("--learning-rate", type=float, default=0.001)
+    args = parser.parse_args()
+    if args.epochs < 1 or args.batch_size < 1 or args.patience < 1:
+        parser.error("--epochs, --batch-size, and --patience must be positive")
+
+    data = load_data(args.data, set(FEATURE_COLUMNS))
+    features = _feature_columns(data)
+    matrix = data[features].to_numpy(dtype=np.float32)
+    if not np.isfinite(matrix).all():
+        raise ValueError("Descriptor and fingerprint features must be finite")
+    labels = data["pIC50"].to_numpy(dtype=np.float32)
+    splits, manifest = scaffold_split(data)
+
+    scaler = StandardScaler()
+    train_indices = splits["train"]
+    x_train = scaler.fit_transform(matrix[train_indices]).astype(np.float32)
+    x_validation = scaler.transform(matrix[splits["validation"]]).astype(np.float32)
+    x_test = scaler.transform(matrix[splits["test"]]).astype(np.float32)
+    y_train = labels[train_indices]
+
+    torch.manual_seed(42)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = FeedForwardRegressor(matrix.shape[1], args.dropout).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
+    loss_function = nn.MSELoss()
+    loader = DataLoader(
+        TensorDataset(torch.from_numpy(x_train), torch.from_numpy(y_train)),
+        batch_size=args.batch_size,
+        shuffle=True,
+    )
+
+    best_loss = float("inf")
+    best_state = None
+    epochs_without_improvement = 0
+    for epoch in range(args.epochs):
+        model.train()
+        for batch_features, batch_labels in loader:
+            batch_features = batch_features.to(device)
+            batch_labels = batch_labels.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            loss = loss_function(model(batch_features), batch_labels)
+            loss.backward()
+            optimizer.step()
+
+        validation_predictions = _predict(model, x_validation, device)
+        validation_loss = float(
+            mean_squared_error(labels[splits["validation"]], validation_predictions)
+        )
+        print(f"epoch={epoch + 1} validation_rmse={validation_loss ** 0.5:.4f}")
+        if validation_loss < best_loss:
+            best_loss = validation_loss
+            best_state = {
+                name: tensor.detach().cpu().clone()
+                for name, tensor in model.state_dict().items()
+            }
+            epochs_without_improvement = 0
+        else:
+            epochs_without_improvement += 1
+            if epochs_without_improvement >= args.patience:
+                break
+
+    if best_state is None:
+        raise RuntimeError("Training did not produce a validation checkpoint")
+    model.load_state_dict(best_state)
+    validation_metrics = regression_metrics(
+        labels[splits["validation"]], _predict(model, x_validation, device)
+    )
+    test_metrics = regression_metrics(
+        labels[splits["test"]], _predict(model, x_test, device)
+    )
+
+    artifact_name = "ffn_model.pt"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "state_dict": model.state_dict(),
+            "input_size": matrix.shape[1],
+            "dropout": args.dropout,
+            "feature_columns": features,
+            "scaler_mean": scaler.mean_.tolist(),
+            "scaler_scale": scaler.scale_.tolist(),
+        },
+        args.output_dir / artifact_name,
+    )
+    write_run_metrics(
+        args.output_dir,
+        "FFN-Bio",
+        manifest,
+        validation_metrics,
+        test_metrics,
+        artifact_name,
+    )
+    print(f"Test metrics: {test_metrics}")
+    print(f"Saved artifacts to {args.output_dir} (device: {device})")
+
+
+if __name__ == "__main__":
+    main()
