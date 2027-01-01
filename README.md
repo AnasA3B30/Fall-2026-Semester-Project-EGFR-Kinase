@@ -94,7 +94,8 @@ the detailed column definitions and feature ordering are in
 - **Feed-forward neural network (FFN)** learns nonlinear combinations of the
   fixed-length descriptors and fingerprints.
 - **Random forest** is a tree-ensemble baseline that can model nonlinear
-  feature interactions with limited feature scaling requirements.
+  feature interactions with limited feature scaling requirements. 
+  MODEL FILES NOT UPLOADED FOR RF DUE TO SIZE
 - **XGBoost** is a gradient-boosted tree model that provides another strong
   tabular baseline and can capture nonlinear interactions.
 

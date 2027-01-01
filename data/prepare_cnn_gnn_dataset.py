@@ -10,9 +10,14 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import rdchem
 
+from versioning import (
+    record_versioned_artifact,
+    validate_version,
+    validate_versioned_unique_molecules,
+)
 
-DEFAULT_INPUT = Path(__file__).with_name("EGFR_Kinase_IC50_Filtered.csv")
-DEFAULT_OUTPUT = Path(__file__).with_name("EGFR_Kinase_IC50_CNN_GNN.csv")
+DATA_DIR = Path(__file__).resolve().parent
+DEFAULT_VERSIONS_DIR = DATA_DIR / "versions"
 
 TARGET_ACCESSION = "P00533"
 TARGET_SEQUENCE_SOURCE = "UniProtKB P00533, sequence version 2"
@@ -136,9 +141,21 @@ def _molecular_graph(
     return atom_features, edge_index, bond_features
 
 
-def create_dataset(input_path: Path, output_path: Path) -> int:
-    """Create one CSV with pIC50 labels, CNN sequences, and GNN graph data."""
+def create_dataset(
+    input_path: Path,
+    output_path: Path,
+    dataset_version: str,
+    version_dir: Path,
+) -> int:
+    """Create CNN/GNN representations for a curated, versioned dataset."""
+    validate_version(dataset_version)
     data = pd.read_csv(input_path)
+    validate_versioned_unique_molecules(data, dataset_version)
+    if output_path.exists():
+        raise FileExistsError(
+            f"{output_path} already exists. Create a new dataset version to "
+            "preserve the existing artifact."
+        )
     required_columns = {"canonical_smiles", "pIC50"}
     missing_columns = required_columns.difference(data.columns)
     if missing_columns:
@@ -161,6 +178,35 @@ def create_dataset(input_path: Path, output_path: Path) -> int:
             for actual, expected in zip(labels, calculated_pic50)
         ):
             raise ValueError("The pIC50 column does not match -log10(IC50 in molar units)")
+    if "source_standard_values_nM" in data.columns:
+        for row_number, (encoded_values, label) in enumerate(
+            zip(data["source_standard_values_nM"], labels), start=1
+        ):
+            try:
+                values = json.loads(encoded_values)
+            except (TypeError, json.JSONDecodeError) as error:
+                raise ValueError(
+                    f"Invalid source_standard_values_nM in row {row_number}"
+                ) from error
+            if not isinstance(values, list) or not values:
+                raise ValueError(
+                    f"source_standard_values_nM must be a non-empty list in row {row_number}"
+                )
+            numeric_values = [float(value) for value in values]
+            if any(not math.isfinite(value) or value <= 0 for value in numeric_values):
+                raise ValueError(
+                    f"Source IC50 values must be finite and positive in row {row_number}"
+                )
+            source_pic50 = [9.0 - math.log10(value) for value in numeric_values]
+            if not math.isclose(
+                float(label),
+                float(pd.Series(source_pic50).median()),
+                rel_tol=0.0,
+                abs_tol=1e-8,
+            ):
+                raise ValueError(
+                    f"Aggregated pIC50 does not match source measurements in row {row_number}"
+                )
 
     protein_token_ids = [
         AMINO_ACID_TO_ID.get(residue, UNKNOWN_AMINO_ACID_ID)
@@ -205,6 +251,14 @@ def create_dataset(input_path: Path, output_path: Path) -> int:
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prepared.to_csv(output_path, index=False)
+    record_versioned_artifact(
+        version_dir,
+        output_path,
+        input_path,
+        Path(__file__),
+        len(prepared),
+        list(prepared.columns),
+    )
     print(f"Saved {len(prepared)} rows to {output_path}")
     print(
         f"Target: EGFR {TARGET_DOMAIN}, residues "
@@ -216,12 +270,24 @@ def create_dataset(input_path: Path, output_path: Path) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Prepare EGFR pIC50 data for CNN and GNN input pipelines."
+        description="Prepare a versioned, curated EGFR dataset for CNN and GNN models."
     )
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--versions-dir", type=Path, default=DEFAULT_VERSIONS_DIR)
+    parser.add_argument("--input", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    create_dataset(args.input, args.output)
+    validate_version(args.version)
+    version_dir = args.versions_dir / args.version
+    input_path = args.input or version_dir / "EGFR_Kinase_IC50_Curated.csv"
+    output_path = args.output or version_dir / "EGFR_Kinase_IC50_CNN_GNN.csv"
+    try:
+        output_path.resolve().relative_to(version_dir.resolve())
+    except ValueError as error:
+        raise ValueError(
+            "Versioned CNN/GNN output must be written inside its version directory"
+        ) from error
+    create_dataset(input_path, output_path, args.version, version_dir)
 
 
 if __name__ == "__main__":
