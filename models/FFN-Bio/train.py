@@ -24,6 +24,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -62,6 +63,24 @@ def _predict(
     with torch.no_grad():
         tensor = torch.from_numpy(features).to(device)
         return model(tensor).cpu().numpy()
+
+
+def _feature_importance(
+    model: nn.Module,
+    features: np.ndarray,
+    feature_columns: list[str],
+    batch_size: int,
+    device: torch.device,
+) -> list[tuple[str, float]]:
+    model.eval()
+    totals = np.zeros(len(feature_columns), dtype=np.float64)
+    for start in range(0, len(features), batch_size):
+        batch = torch.from_numpy(features[start : start + batch_size]).to(device)
+        batch.requires_grad_()
+        predictions = model(batch)
+        gradients = torch.autograd.grad(predictions.sum(), batch)[0]
+        totals += (batch * gradients).abs().sum(dim=0).detach().cpu().numpy()
+    return list(zip(feature_columns, (totals / len(features)).tolist()))
 
 
 def main() -> None:
@@ -163,6 +182,9 @@ def main() -> None:
     test_metrics = regression_metrics(
         labels[splits["test"]], _predict(model, x_test, device)
     )
+    feature_scores = _feature_importance(
+        model, x_validation, features, args.batch_size, device
+    )
 
     artifact_name = "ffn_model.pt"
     run_id, run_artifact_dir = create_versioned_artifact_dir(
@@ -181,6 +203,17 @@ def main() -> None:
             "scaler_scale": scaler.scale_.tolist(),
         },
         artifact_path,
+    )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "FFN",
+            dataset_info["version"],
+            run_id,
+            feature_scores,
+            "gradient_times_input",
+            "Mean absolute gradient-times-input attribution",
+        )
     )
     write_run_metrics(
         args.output_dir,
@@ -211,6 +244,19 @@ def main() -> None:
         },
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "gradient_times_input",
+                "score_label": (
+                    "Mean absolute gradient-times-input attribution on "
+                    "validation data"
+                ),
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {run_artifact_dir} (device: {device})")

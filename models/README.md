@@ -41,6 +41,18 @@ every file; `metrics.json` and append-only history remain in the artifact root
 and point to those versioned paths. Existing flat artifact files are retained
 as historical outputs and are not overwritten.
 
+Each newly trained model records up to 50 ranked input features in its run
+manifest and saves a top-20 chart beside the model. The methods follow each
+model's inputs: XGBoost uses split gain, random forest uses impurity importance,
+and FFN, sequence CNN, and GNN use gradient-times-input attribution. Sequence
+rankings are token-based; the dual-sequence CNN also reports EGFR residue
+positions, whose scores describe the fixed target context. GNN rankings name
+atom and bond input channels. The mean baseline has no molecular inputs and
+records an empty ranking with a chart stating that no features are used.
+Importance scores are model-specific and are not directly comparable or causal
+attributions.
+Chart generation requires Matplotlib (`python -m pip install matplotlib`).
+
 Each report records the full
 module/layer tree (including dimensions, activations, dropout, attention, and
 parameter counts where applicable), input schema, training configuration, and

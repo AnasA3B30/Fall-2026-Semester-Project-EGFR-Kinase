@@ -22,6 +22,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -183,6 +184,103 @@ def _predict(
     return np.concatenate(predictions)
 
 
+def _sequence_importance(
+    model: DualSequenceCNN,
+    smiles_ids: np.ndarray,
+    protein_ids: np.ndarray,
+    indices: np.ndarray,
+    smiles_vocabulary: dict[str, int],
+    protein_vocabulary: str,
+    batch_size: int,
+    device: torch.device,
+) -> list[tuple[str, float]]:
+    model.eval()
+    smiles_embeddings = []
+    protein_embeddings = []
+    smiles_totals = torch.zeros(len(smiles_vocabulary), device=device)
+    smiles_counts = torch.zeros(len(smiles_vocabulary), device=device)
+    protein_totals = torch.zeros(protein_ids.shape[1], device=device)
+    protein_counts = torch.zeros(protein_ids.shape[1], device=device)
+
+    def capture_smiles(_module, _inputs, output) -> None:
+        smiles_embeddings.append(output)
+
+    def capture_protein(_module, _inputs, output) -> None:
+        protein_embeddings.append(output)
+
+    smiles_hook = model.smiles_encoder.embedding.register_forward_hook(
+        capture_smiles
+    )
+    protein_hook = model.protein_encoder.embedding.register_forward_hook(
+        capture_protein
+    )
+    try:
+        with torch.enable_grad():
+            for start in range(0, len(indices), batch_size):
+                batch_indices = indices[start : start + batch_size]
+                smiles_batch = torch.from_numpy(smiles_ids[batch_indices]).to(device)
+                protein_batch = torch.from_numpy(protein_ids[batch_indices]).to(device)
+                smiles_embeddings.clear()
+                protein_embeddings.clear()
+                predictions = model(smiles_batch, protein_batch)
+                smiles_embedded = smiles_embeddings[0]
+                protein_embedded = protein_embeddings[0]
+                smiles_gradient, protein_gradient = torch.autograd.grad(
+                    predictions.sum(), (smiles_embedded, protein_embedded)
+                )
+                smiles_attributions = (
+                    smiles_embedded.detach() * smiles_gradient.detach()
+                ).abs().sum(dim=-1)
+                protein_attributions = (
+                    protein_embedded.detach() * protein_gradient.detach()
+                ).abs().sum(dim=-1)
+                valid_smiles = smiles_batch.ne(0)
+                smile_token_indices = smiles_batch[valid_smiles]
+                smiles_totals.index_add_(
+                    0, smile_token_indices, smiles_attributions[valid_smiles]
+                )
+                smiles_counts.index_add_(
+                    0,
+                    smile_token_indices,
+                    torch.ones_like(smile_token_indices, dtype=torch.float),
+                )
+                valid_protein = protein_batch.ne(0)
+                protein_totals += (
+                    protein_attributions * valid_protein
+                ).sum(dim=0)
+                protein_counts += valid_protein.sum(dim=0)
+    finally:
+        smiles_hook.remove()
+        protein_hook.remove()
+
+    scores = []
+    for token, token_id in smiles_vocabulary.items():
+        count = float(smiles_counts[token_id].item())
+        if count:
+            scores.append(
+                (
+                    f"SMILES token {token}",
+                    float(smiles_totals[token_id].item() / count),
+                )
+            )
+    for position, token_id in enumerate(protein_ids[indices[0]]):
+        count = float(protein_counts[position].item())
+        if not count:
+            continue
+        residue = (
+            protein_vocabulary[token_id - 1]
+            if 1 <= token_id <= len(protein_vocabulary)
+            else "<UNK>"
+        )
+        scores.append(
+            (
+                f"EGFR residue {residue} at position {712 + position}",
+                float(protein_totals[position].item() / count),
+            )
+        )
+    return scores
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -342,6 +440,16 @@ def main() -> None:
             device,
         ),
     )
+    feature_scores = _sequence_importance(
+        model,
+        smiles_ids,
+        protein_ids,
+        validation_indices,
+        smiles_vocabulary,
+        protein_vocabulary,
+        args.batch_size,
+        device,
+    )
 
     artifact_name = "dual_sequence_cnn.pt"
     run_id, run_artifact_dir = create_versioned_artifact_dir(
@@ -361,6 +469,18 @@ def main() -> None:
             "hidden_size": 128,
         },
         artifact_path,
+    )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "CNN-Sequence",
+            dataset_info["version"],
+            run_id,
+            feature_scores,
+            "embedding_gradient_times_input",
+            "Mean absolute gradient-times-embedding attribution",
+            "EGFR residue scores describe the fixed target context.",
+        )
     )
     write_run_metrics(
         args.output_dir,
@@ -401,6 +521,20 @@ def main() -> None:
         },
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "embedding_gradient_times_input",
+                "score_label": (
+                    "Mean absolute gradient-times-embedding attribution on "
+                    "validation data"
+                ),
+                "note": "EGFR residue scores describe the fixed target context; the protein sequence is constant across this dataset.",
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {run_artifact_dir} (device: {device})")

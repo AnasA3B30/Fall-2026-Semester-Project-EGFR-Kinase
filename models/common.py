@@ -270,6 +270,93 @@ def regression_metrics(actual: np.ndarray, predicted: np.ndarray) -> dict[str, f
     }
 
 
+def save_feature_importance_artifacts(
+    artifact_dir: Path,
+    model_name: str,
+    dataset_version: str,
+    run_id: str,
+    feature_scores: list[tuple[str, float]],
+    method: str,
+    score_label: str,
+    note: str | None = None,
+    empty_message: str = "No feature importance scores were produced.",
+) -> tuple[list[dict[str, int | float | str]], Path]:
+    """Rank feature scores, save their chart, and return the top-50 manifest data."""
+    if any(not math.isfinite(score) for _, score in feature_scores):
+        raise ValueError("Feature importance scores must be finite")
+    ranked_scores = sorted(feature_scores, key=lambda item: item[1], reverse=True)[:50]
+    ranked_features = [
+        {"rank": rank, "feature": feature, "score": float(score)}
+        for rank, (feature, score) in enumerate(ranked_scores, start=1)
+    ]
+
+    import matplotlib.pyplot as plt
+
+    chart_path = artifact_dir / "feature_importance_top20.png"
+    top_features = ranked_features[:20]
+    fig, ax = plt.subplots(figsize=(11, 8), layout="constrained")
+    fig.patch.set_facecolor("#f7f9fc")
+    ax.set_facecolor("#f7f9fc")
+    if top_features:
+        names = [str(item["feature"]) for item in reversed(top_features)]
+        values = [float(item["score"]) for item in reversed(top_features)]
+        bars = ax.barh(names, values, color="#176b87", height=0.72)
+        for bar in bars[-3:]:
+            bar.set_color("#d97745")
+        ax.bar_label(
+            bars,
+            labels=[f"{value:.3g}" for value in values],
+            padding=5,
+            fontsize=9,
+            color="#273746",
+        )
+        max_value = max(values)
+        ax.set_xlim(0, max_value * 1.16 if max_value > 0 else 1.0)
+        ax.grid(axis="x", color="#dce3e8", linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color("#c6d0d8")
+        ax.tick_params(axis="y", length=0, labelsize=9, colors="#273746")
+        ax.tick_params(axis="x", labelsize=9, colors="#526777")
+        ax.set_xlabel(score_label, fontsize=10, labelpad=10, color="#34495e")
+        ax.set_ylabel("Feature", fontsize=10, color="#34495e")
+    else:
+        ax.set_axis_off()
+        ax.text(
+            0.5,
+            0.5,
+            empty_message,
+            ha="center",
+            va="center",
+            fontsize=12,
+            color="#526777",
+            transform=ax.transAxes,
+        )
+    ax.set_title(
+        f"Top 20 {model_name} Features",
+        loc="left",
+        fontsize=18,
+        fontweight="bold",
+        color="#17324d",
+        pad=16,
+    )
+    subtitle = f"{method}  |  dataset {dataset_version}  |  run {run_id}"
+    if note:
+        subtitle += f"  |  {note}"
+    ax.text(
+        0,
+        1.015,
+        subtitle,
+        transform=ax.transAxes,
+        fontsize=9,
+        color="#526777",
+        va="bottom",
+    )
+    fig.savefig(chart_path, dpi=200, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return ranked_features, chart_path
+
+
 def create_versioned_artifact_dir(
     output_dir: Path, dataset_version: str
 ) -> tuple[str, Path]:
@@ -293,6 +380,7 @@ def write_run_metrics(
     dataset: dict[str, Any],
     run_id: str,
     additional_artifacts: list[str] | None = None,
+    artifact_manifest_metadata: dict[str, Any] | None = None,
 ) -> None:
     """Write versioned artifact metadata, a latest report, and immutable history."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -341,6 +429,14 @@ def write_run_metrics(
         "dataset": dataset,
         "artifacts": artifact_records,
     }
+    manifest_metadata = artifact_manifest_metadata or {}
+    conflicting_keys = artifact_manifest.keys() & manifest_metadata.keys()
+    if conflicting_keys:
+        raise ValueError(
+            "Artifact manifest metadata cannot replace standard fields: "
+            + ", ".join(sorted(conflicting_keys))
+        )
+    artifact_manifest.update(manifest_metadata)
     artifact_manifest_path.write_text(
         json.dumps(artifact_manifest, indent=2) + "\n", encoding="utf-8"
     )

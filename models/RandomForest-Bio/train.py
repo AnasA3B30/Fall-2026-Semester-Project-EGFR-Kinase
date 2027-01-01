@@ -22,6 +22,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -96,6 +97,17 @@ def main() -> None:
         {"model": model, "feature_columns": features, "dataset": dataset_info},
         artifact_path,
     )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "Random Forest",
+            dataset_info["version"],
+            run_id,
+            list(zip(features, model.feature_importances_.tolist())),
+            "random_forest_impurity",
+            "Mean decrease in impurity",
+        )
+    )
     write_run_metrics(
         args.output_dir,
         "RandomForest-Bio",
@@ -114,6 +126,16 @@ def main() -> None:
         training_config={"seed": 42},
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "random_forest_impurity",
+                "score_label": "Mean decrease in impurity",
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {run_artifact_dir}")

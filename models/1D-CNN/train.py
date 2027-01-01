@@ -22,6 +22,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -100,6 +101,59 @@ def _predict(
     model.eval()
     with torch.no_grad():
         return model(torch.from_numpy(token_ids).to(device)).cpu().numpy()
+
+
+def _token_importance(
+    model: SmilesCNN,
+    token_ids: np.ndarray,
+    vocabulary: dict[str, int],
+    batch_size: int,
+    device: torch.device,
+) -> list[tuple[str, float]]:
+    model.eval()
+    embedding_outputs = []
+    token_totals = torch.zeros(len(vocabulary), device=device)
+    token_counts = torch.zeros(len(vocabulary), device=device)
+
+    def capture_embedding(_module, _inputs, output) -> None:
+        embedding_outputs.append(output)
+
+    hook = model.embedding.register_forward_hook(capture_embedding)
+    try:
+        with torch.enable_grad():
+            for start in range(0, len(token_ids), batch_size):
+                batch = torch.from_numpy(token_ids[start : start + batch_size]).to(
+                    device
+                )
+                embedding_outputs.clear()
+                predictions = model(batch)
+                embedded = embedding_outputs[0]
+                gradients = torch.autograd.grad(predictions.sum(), embedded)[0]
+                attributions = (
+                    embedded.detach() * gradients.detach()
+                ).abs().sum(dim=-1)
+                valid_tokens = batch.ne(0)
+                token_indices = batch[valid_tokens]
+                token_totals.index_add_(
+                    0, token_indices, attributions[valid_tokens]
+                )
+                token_counts.index_add_(
+                    0, token_indices, torch.ones_like(token_indices, dtype=torch.float)
+                )
+    finally:
+        hook.remove()
+
+    scores = []
+    for token, token_id in vocabulary.items():
+        count = float(token_counts[token_id].item())
+        if count:
+            scores.append(
+                (
+                    f"SMILES token {token}",
+                    float(token_totals[token_id].item() / count),
+                )
+            )
+    return scores
 
 
 def main() -> None:
@@ -215,6 +269,13 @@ def main() -> None:
     test_metrics = regression_metrics(
         labels[splits["test"]], _predict(model, token_ids[splits["test"]], device)
     )
+    feature_scores = _token_importance(
+        model,
+        token_ids[validation_indices],
+        vocabulary,
+        args.batch_size,
+        device,
+    )
 
     artifact_name = "smiles_cnn.pt"
     run_id, run_artifact_dir = create_versioned_artifact_dir(
@@ -231,6 +292,17 @@ def main() -> None:
             "embedding_size": 64,
         },
         artifact_path,
+    )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "1D-CNN",
+            dataset_info["version"],
+            run_id,
+            feature_scores,
+            "embedding_gradient_times_input",
+            "Mean absolute gradient-times-embedding attribution",
+        )
     )
     write_run_metrics(
         args.output_dir,
@@ -267,6 +339,19 @@ def main() -> None:
         },
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "embedding_gradient_times_input",
+                "score_label": (
+                    "Mean absolute gradient-times-embedding attribution on "
+                    "validation data"
+                ),
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {run_artifact_dir} (device: {device})")

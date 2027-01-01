@@ -24,6 +24,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -319,6 +320,87 @@ def _predict(
     return np.concatenate(predictions)
 
 
+def _feature_importance(
+    model: nn.Module,
+    dataset: MolecularGraphDataset,
+    indices: np.ndarray,
+    batch_size: int,
+    device: torch.device,
+    atom_feature_names: list[str],
+) -> list[tuple[str, float]]:
+    model.eval()
+    totals = torch.zeros(ATOM_FEATURES + BOND_FEATURES, dtype=torch.float64)
+    example_count = 0
+    with torch.enable_grad():
+        for atoms, edges, bonds, graph_index, batch_labels in _loader(
+            dataset, indices, batch_size, shuffle=False
+        ):
+            atoms = atoms.to(device).requires_grad_()
+            edges = edges.to(device)
+            bonds = bonds.to(device).requires_grad_()
+            graph_index = graph_index.to(device)
+            predictions = model(atoms, edges, bonds, graph_index, len(batch_labels))
+            atom_gradient, bond_gradient = torch.autograd.grad(
+                predictions.sum(),
+                (atoms, bonds),
+                allow_unused=True,
+            )
+            if atom_gradient is None:
+                raise RuntimeError("Graph predictions are not connected to atom features")
+            atom_attributions = (atoms * atom_gradient).abs().detach()
+            graph_count = len(batch_labels)
+            atom_sums = torch.zeros(
+                (graph_count, ATOM_FEATURES), device=device
+            )
+            atom_counts = torch.zeros(graph_count, device=device)
+            atom_sums.index_add_(0, graph_index, atom_attributions)
+            atom_counts.index_add_(
+                0, graph_index, torch.ones_like(graph_index, dtype=torch.float)
+            )
+            totals[:ATOM_FEATURES] += (
+                atom_sums / atom_counts.clamp_min(1).unsqueeze(1)
+            ).sum(dim=0).cpu().to(torch.float64)
+
+            if bond_gradient is not None and edges.shape[1]:
+                bond_attributions = (bonds * bond_gradient).abs().detach()
+                bond_graph_index = graph_index[edges[0]]
+                bond_sums = torch.zeros(
+                    (graph_count, BOND_FEATURES), device=device
+                )
+                bond_counts = torch.zeros(graph_count, device=device)
+                bond_sums.index_add_(0, bond_graph_index, bond_attributions)
+                bond_counts.index_add_(
+                    0,
+                    bond_graph_index,
+                    torch.ones_like(bond_graph_index, dtype=torch.float),
+                )
+                totals[ATOM_FEATURES:] += (
+                    bond_sums / bond_counts.clamp_min(1).unsqueeze(1)
+                ).sum(dim=0).cpu().to(torch.float64)
+            example_count += graph_count
+
+    scores = [
+        (f"Atom {name}", float(score / example_count))
+        for name, score in zip(atom_feature_names, totals[:ATOM_FEATURES].tolist())
+    ]
+    bond_feature_names = [
+        "single_bond",
+        "double_bond",
+        "triple_bond",
+        "aromatic_bond",
+        "other_bond_type",
+        "conjugated",
+        "in_ring",
+    ]
+    scores.extend(
+        (f"Bond {name}", float(score / example_count))
+        for name, score in zip(
+            bond_feature_names, totals[ATOM_FEATURES:].tolist()
+        )
+    )
+    return scores
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -347,10 +429,27 @@ def main() -> None:
 
     data = load_data(
         args.data,
-        {"gnn_atom_features", "gnn_edge_index", "gnn_bond_features"},
+        {
+            "gnn_atom_feature_names",
+            "gnn_atom_features",
+            "gnn_edge_index",
+            "gnn_bond_features",
+        },
     )
     dataset_info = dataset_metadata(data, args.data)
     dataset = MolecularGraphDataset(data)
+    atom_feature_names_values = (
+        data["gnn_atom_feature_names"].dropna().astype(str).unique()
+    )
+    if len(atom_feature_names_values) != 1:
+        raise ValueError("Expected one shared gnn_atom_feature_names definition")
+    atom_feature_names = json.loads(atom_feature_names_values[0])
+    if (
+        not isinstance(atom_feature_names, list)
+        or len(atom_feature_names) != ATOM_FEATURES
+        or not all(isinstance(name, str) for name in atom_feature_names)
+    ):
+        raise ValueError("Invalid gnn_atom_feature_names definition")
     splits, manifest = load_dataset_splits(data)
     labels = dataset.labels
 
@@ -417,6 +516,14 @@ def main() -> None:
         labels[splits["test"]],
         _predict(model, dataset, splits["test"], args.batch_size, device),
     )
+    feature_scores = _feature_importance(
+        model,
+        dataset,
+        splits["validation"],
+        args.batch_size,
+        device,
+        atom_feature_names,
+    )
 
     artifact_name = "graph_attention.pt"
     run_id, run_artifact_dir = create_versioned_artifact_dir(
@@ -434,6 +541,17 @@ def main() -> None:
             "attention_heads": ATTENTION_HEADS,
         },
         artifact_path,
+    )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "GNN-Attention",
+            dataset_info["version"],
+            run_id,
+            feature_scores,
+            "gradient_times_input",
+            "Mean absolute gradient-times-input attribution",
+        )
     )
     write_run_metrics(
         args.output_dir,
@@ -471,6 +589,19 @@ def main() -> None:
         },
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "gradient_times_input",
+                "score_label": (
+                    "Mean absolute gradient-times-input attribution on "
+                    "validation data"
+                ),
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {run_artifact_dir} (device: {device})")

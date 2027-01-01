@@ -20,6 +20,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -79,6 +80,18 @@ def main() -> None:
         },
         artifact_path,
     )
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "Mean Baseline",
+            dataset_info["version"],
+            run_id,
+            [],
+            "no_input_features",
+            "No feature importance score",
+            empty_message="Mean baseline does not use molecular input features.",
+        )
+    )
     write_run_metrics(
         args.output_dir,
         "Mean-Baseline",
@@ -98,6 +111,16 @@ def main() -> None:
         },
         dataset=dataset_info,
         run_id=run_id,
+        additional_artifacts=[
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix()
+        ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "no_input_features",
+                "score_label": "No molecular input features",
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Training target mean: {float(model.constant_[0]):.6f}")
     print(f"Validation metrics: {validation_metrics}")

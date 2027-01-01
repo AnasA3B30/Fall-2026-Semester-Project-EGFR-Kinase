@@ -22,6 +22,7 @@ from models.common import (  # noqa: E402
     load_data,
     load_dataset_splits,
     regression_metrics,
+    save_feature_importance_artifacts,
     write_run_metrics,
 )
 
@@ -114,6 +115,24 @@ def main() -> None:
     )
     model.save_model(artifact_path)
     joblib.dump(features, feature_columns_path)
+    booster = model.get_booster()
+    if len(features) != booster.num_features():
+        raise ValueError("Feature-column count does not match the XGBoost model")
+    feature_scores = [
+        (features[int(feature_name.removeprefix("f"))], float(gain))
+        for feature_name, gain in booster.get_score(importance_type="gain").items()
+    ]
+    feature_importance, feature_importance_chart_path = (
+        save_feature_importance_artifacts(
+            run_artifact_dir,
+            "XGBoost",
+            dataset_info["version"],
+            run_id,
+            feature_scores,
+            "xgboost_gain",
+            "Mean gain per split",
+        )
+    )
     write_run_metrics(
         args.output_dir,
         "XGBoost-Bio",
@@ -137,8 +156,16 @@ def main() -> None:
         dataset=dataset_info,
         run_id=run_id,
         additional_artifacts=[
-            feature_columns_path.relative_to(args.output_dir).as_posix()
+            feature_columns_path.relative_to(args.output_dir).as_posix(),
+            feature_importance_chart_path.relative_to(args.output_dir).as_posix(),
         ],
+        artifact_manifest_metadata={
+            "feature_importance": {
+                "method": "xgboost_gain",
+                "score_label": "Mean gain per split",
+                "features": feature_importance,
+            }
+        },
     )
     print(f"Best iteration: {model.best_iteration}")
     print(f"Test metrics: {test_metrics}")
