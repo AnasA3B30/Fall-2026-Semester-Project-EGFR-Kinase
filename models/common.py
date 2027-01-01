@@ -12,6 +12,7 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from data.splitting import SPLIT_NAMES, split_summary
+from data.versioning import sha256_file, validate_version
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -159,11 +160,12 @@ def dataset_metadata(data: pd.DataFrame, path: Path) -> dict[str, Any]:
             f"Dataset row version {versions[0]!r} does not match manifest "
             f"version {manifest_version!r}"
         )
-    version = (
+    version = str(
         versions[0]
         if versions
         else manifest_version or "legacy-unversioned"
     )
+    validate_version(version)
     data_hash = hashlib.sha256()
     with resolved_path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -268,6 +270,17 @@ def regression_metrics(actual: np.ndarray, predicted: np.ndarray) -> dict[str, f
     }
 
 
+def create_versioned_artifact_dir(
+    output_dir: Path, dataset_version: str
+) -> tuple[str, Path]:
+    """Reserve a unique artifact directory under the dataset version."""
+    validate_version(dataset_version)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_dir = output_dir / dataset_version / run_id
+    run_dir.mkdir(parents=True, exist_ok=False)
+    return run_id, run_dir
+
+
 def write_run_metrics(
     output_dir: Path,
     model_name: str,
@@ -278,18 +291,69 @@ def write_run_metrics(
     architecture: dict[str, Any],
     training_config: dict[str, Any],
     dataset: dict[str, Any],
+    run_id: str,
+    additional_artifacts: list[str] | None = None,
 ) -> None:
-    """Write a latest report and an immutable architecture-aware run history."""
+    """Write versioned artifact metadata, a latest report, and immutable history."""
     output_dir.mkdir(parents=True, exist_ok=True)
     history_dir = output_dir / "history"
     history_dir.mkdir(parents=True, exist_ok=True)
     recorded_at = datetime.now(timezone.utc)
-    run_id = recorded_at.strftime("%Y%m%dT%H%M%S%fZ")
+    artifact_names = [artifact_name, *(additional_artifacts or [])]
+    artifact_records = []
+    artifact_dir = None
+    output_root = output_dir.resolve()
+    for name in artifact_names:
+        artifact_path = (output_dir / name).resolve()
+        try:
+            relative_path = artifact_path.relative_to(output_root)
+        except ValueError as error:
+            raise ValueError("Model artifacts must be saved under output_dir") from error
+        if not artifact_path.is_file():
+            raise FileNotFoundError(artifact_path)
+        if artifact_dir is None:
+            artifact_dir = artifact_path.parent
+        elif artifact_path.parent != artifact_dir:
+            raise ValueError("All artifacts for a run must share one version directory")
+        artifact_records.append(
+            {
+                "path": relative_path.as_posix(),
+                "sha256": sha256_file(artifact_path),
+                "size_bytes": artifact_path.stat().st_size,
+            }
+        )
+
+    expected_artifact_dir = (
+        output_dir / str(dataset["version"]) / run_id
+    ).resolve()
+    if artifact_dir != expected_artifact_dir:
+        raise ValueError(
+            "Model artifacts must be saved under "
+            "<output_dir>/<dataset_version>/<run_id>"
+        )
+    artifact_manifest_path = artifact_dir / "manifest.json"
+    if artifact_manifest_path.exists():
+        raise FileExistsError(artifact_manifest_path)
+    artifact_manifest = {
+        "run_id": run_id,
+        "model": model_name,
+        "dataset_version": dataset["version"],
+        "dataset": dataset,
+        "artifacts": artifact_records,
+    }
+    artifact_manifest_path.write_text(
+        json.dumps(artifact_manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    artifact_manifest_relative = artifact_manifest_path.resolve().relative_to(
+        output_root
+    )
     report = {
         "run_id": run_id,
         "recorded_at_utc": recorded_at.isoformat(),
         "model": model_name,
         "artifact": artifact_name,
+        "artifacts": artifact_records,
+        "artifact_manifest": artifact_manifest_relative.as_posix(),
         "split": split_manifest,
         "dataset": dataset,
         "architecture": architecture,

@@ -4,4 +4,5 @@
 !data/raw_versions/**/*.csv
 !data/versions/**/*.csv
 models/RandomForest-Bio/artifacts/*.joblib
+models/RandomForest-Bio/artifacts/**/*.joblib
 __pycache__

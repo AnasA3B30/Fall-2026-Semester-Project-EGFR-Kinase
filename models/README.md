@@ -32,8 +32,15 @@ EGFR protein sequence tokens. The protein sequence is constant across these
 records, so its branch represents the fixed target context and cannot explain
 differences between compounds on its own.
 
-Every script writes its model artifact and `metrics.json` under its model
-folder's `artifacts` directory by default. Each report records the full
+Every new training run writes all model files beneath
+`artifacts/<dataset-version>/<run-id>/`. This includes PyTorch `.pt` files and
+associated preprocessing artifacts such as XGBoost's feature-column list. Each
+run directory has a `manifest.json` with the dataset lineage and checksums for
+every file; `metrics.json` and append-only history remain in the artifact root
+and point to those versioned paths. Existing flat artifact files are retained
+as historical outputs and are not overwritten.
+
+Each report records the full
 module/layer tree (including dimensions, activations, dropout, attention, and
 parameter counts where applicable), input schema, training configuration, and
 trainer source SHA-256. Every completed run is also saved as a separate JSON

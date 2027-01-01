@@ -16,11 +16,12 @@ if str(ROOT) not in sys.path:
 from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
+    create_versioned_artifact_dir,
     describe_model_architecture,
     dataset_metadata,
     load_data,
-    regression_metrics,
     load_dataset_splits,
+    regression_metrics,
     write_run_metrics,
 )
 
@@ -99,21 +100,27 @@ def main() -> None:
     )
 
     artifact_name = "xgboost.json"
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    run_id, run_artifact_dir = create_versioned_artifact_dir(
+        args.output_dir, dataset_info["version"]
+    )
+    artifact_path = run_artifact_dir / artifact_name
+    artifact_reference = artifact_path.relative_to(args.output_dir).as_posix()
+    feature_columns_name = "feature_columns.joblib"
+    feature_columns_path = run_artifact_dir / feature_columns_name
     model.get_booster().set_attr(
         dataset_version=dataset_info["version"],
         dataset_sha256=dataset_info["sha256"],
         dataset_metadata=json.dumps(dataset_info, sort_keys=True),
     )
-    model.save_model(args.output_dir / artifact_name)
-    joblib.dump(features, args.output_dir / "feature_columns.joblib")
+    model.save_model(artifact_path)
+    joblib.dump(features, feature_columns_path)
     write_run_metrics(
         args.output_dir,
         "XGBoost-Bio",
         manifest,
         validation_metrics,
         test_metrics,
-        artifact_name,
+        artifact_reference,
         architecture=describe_model_architecture(
             model,
             {
@@ -128,10 +135,14 @@ def main() -> None:
             "seed": 42,
         },
         dataset=dataset_info,
+        run_id=run_id,
+        additional_artifacts=[
+            feature_columns_path.relative_to(args.output_dir).as_posix()
+        ],
     )
     print(f"Best iteration: {model.best_iteration}")
     print(f"Test metrics: {test_metrics}")
-    print(f"Saved artifacts to {args.output_dir}")
+    print(f"Saved artifacts to {run_artifact_dir}")
 
 
 if __name__ == "__main__":

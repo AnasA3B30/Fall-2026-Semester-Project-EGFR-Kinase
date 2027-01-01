@@ -18,11 +18,12 @@ if str(ROOT) not in sys.path:
 from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
+    create_versioned_artifact_dir,
     describe_model_architecture,
     dataset_metadata,
     load_data,
-    regression_metrics,
     load_dataset_splits,
+    regression_metrics,
     write_run_metrics,
 )
 
@@ -164,7 +165,11 @@ def main() -> None:
     )
 
     artifact_name = "ffn_model.pt"
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    run_id, run_artifact_dir = create_versioned_artifact_dir(
+        args.output_dir, dataset_info["version"]
+    )
+    artifact_path = run_artifact_dir / artifact_name
+    artifact_reference = artifact_path.relative_to(args.output_dir).as_posix()
     torch.save(
         {
             "state_dict": model.state_dict(),
@@ -175,7 +180,7 @@ def main() -> None:
             "scaler_mean": scaler.mean_.tolist(),
             "scaler_scale": scaler.scale_.tolist(),
         },
-        args.output_dir / artifact_name,
+        artifact_path,
     )
     write_run_metrics(
         args.output_dir,
@@ -183,7 +188,7 @@ def main() -> None:
         manifest,
         validation_metrics,
         test_metrics,
-        artifact_name,
+        artifact_reference,
         architecture=describe_model_architecture(
             model,
             {
@@ -205,9 +210,10 @@ def main() -> None:
             "device": str(device),
         },
         dataset=dataset_info,
+        run_id=run_id,
     )
     print(f"Test metrics: {test_metrics}")
-    print(f"Saved artifacts to {args.output_dir} (device: {device})")
+    print(f"Saved artifacts to {run_artifact_dir} (device: {device})")
 
 
 if __name__ == "__main__":
