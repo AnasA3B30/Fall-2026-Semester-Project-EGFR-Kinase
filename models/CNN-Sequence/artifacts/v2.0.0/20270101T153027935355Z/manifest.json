@@ -113,252 +113,302 @@
       {
         "rank": 1,
         "feature": "SMILES token I",
-        "score": 3.050360918045044
+        "score": 3.050360918045044,
+        "percentile_rank": 100.0
       },
       {
         "rank": 2,
         "feature": "SMILES token B",
-        "score": 1.4015625715255737
+        "score": 1.4015625715255737,
+        "percentile_rank": 97.95918367346938
       },
       {
         "rank": 3,
         "feature": "SMILES token P",
-        "score": 1.2909653663635254
+        "score": 1.2909653663635254,
+        "percentile_rank": 95.91836734693878
       },
       {
         "rank": 4,
         "feature": "SMILES token [C@H]",
-        "score": 1.253360303633052
+        "score": 1.253360303633052,
+        "percentile_rank": 93.87755102040816
       },
       {
         "rank": 5,
         "feature": "SMILES token [C@@H]",
-        "score": 0.94036865234375
+        "score": 0.94036865234375,
+        "percentile_rank": 91.83673469387755
       },
       {
         "rank": 6,
         "feature": "SMILES token n",
-        "score": 0.7302270596914918
+        "score": 0.7302270596914918,
+        "percentile_rank": 89.79591836734694
       },
       {
         "rank": 7,
         "feature": "SMILES token Nc",
-        "score": 0.6995880923541573
+        "score": 0.6995880923541573,
+        "percentile_rank": 87.75510204081633
       },
       {
         "rank": 8,
         "feature": "SMILES token o",
-        "score": 0.689100347013555
+        "score": 0.689100347013555,
+        "percentile_rank": 85.71428571428571
       },
       {
         "rank": 9,
         "feature": "SMILES token Sc",
-        "score": 0.6673959096272787
+        "score": 0.6673959096272787,
+        "percentile_rank": 83.6734693877551
       },
       {
         "rank": 10,
         "feature": "SMILES token [nH]",
-        "score": 0.6525196173252203
+        "score": 0.6525196173252203,
+        "percentile_rank": 81.63265306122449
       },
       {
         "rank": 11,
         "feature": "SMILES token 4",
-        "score": 0.5873850838082736
+        "score": 0.5873850838082736,
+        "percentile_rank": 79.59183673469387
       },
       {
         "rank": 12,
         "feature": "SMILES token Nn",
-        "score": 0.5701477527618408
+        "score": 0.5701477527618408,
+        "percentile_rank": 77.55102040816327
       },
       {
         "rank": 13,
         "feature": "SMILES token 2",
-        "score": 0.5029152688235236
+        "score": 0.5029152688235236,
+        "percentile_rank": 75.51020408163265
       },
       {
         "rank": 14,
         "feature": "SMILES token s",
-        "score": 0.5007987712991648
+        "score": 0.5007987712991648,
+        "percentile_rank": 73.46938775510205
       },
       {
         "rank": 15,
         "feature": "SMILES token 3",
-        "score": 0.48791225115976755
+        "score": 0.48791225115976755,
+        "percentile_rank": 71.42857142857143
       },
       {
         "rank": 16,
         "feature": "SMILES token Cl",
-        "score": 0.48701605925688873
+        "score": 0.48701605925688873,
+        "percentile_rank": 69.38775510204081
       },
       {
         "rank": 17,
         "feature": "SMILES token Br",
-        "score": 0.4554002062022257
+        "score": 0.4554002062022257,
+        "percentile_rank": 67.34693877551021
       },
       {
         "rank": 18,
         "feature": "SMILES token S",
-        "score": 0.44941186467441946
+        "score": 0.44941186467441946,
+        "percentile_rank": 65.3061224489796
       },
       {
         "rank": 19,
         "feature": "SMILES token /",
-        "score": 0.43009281864872684
+        "score": 0.43009281864872684,
+        "percentile_rank": 63.265306122448976
       },
       {
         "rank": 20,
         "feature": "SMILES token )",
-        "score": 0.424677720283189
+        "score": 0.424677720283189,
+        "percentile_rank": 61.224489795918366
       },
       {
         "rank": 21,
         "feature": "SMILES token O",
-        "score": 0.41547825476566297
+        "score": 0.41547825476566297,
+        "percentile_rank": 59.183673469387756
       },
       {
         "rank": 22,
         "feature": "SMILES token [N+]",
-        "score": 0.3955590438842773
+        "score": 0.3955590438842773,
+        "percentile_rank": 57.142857142857146
       },
       {
         "rank": 23,
         "feature": "SMILES token 1",
-        "score": 0.3899654864772801
+        "score": 0.3899654864772801,
+        "percentile_rank": 55.10204081632653
       },
       {
         "rank": 24,
         "feature": "SMILES token 5",
-        "score": 0.38961036216485107
+        "score": 0.38961036216485107,
+        "percentile_rank": 53.06122448979592
       },
       {
         "rank": 25,
         "feature": "SMILES token -",
-        "score": 0.37706341006891514
+        "score": 0.37706341006891514,
+        "percentile_rank": 51.02040816326531
       },
       {
         "rank": 26,
         "feature": "SMILES token [O-]",
-        "score": 0.3620153154645647
+        "score": 0.3620153154645647,
+        "percentile_rank": 48.97959183673469
       },
       {
         "rank": 27,
         "feature": "SMILES token (",
-        "score": 0.33476985254329006
+        "score": 0.33476985254329006,
+        "percentile_rank": 46.93877551020408
       },
       {
         "rank": 28,
         "feature": "SMILES token =",
-        "score": 0.32790209635777956
+        "score": 0.32790209635777956,
+        "percentile_rank": 44.89795918367347
       },
       {
         "rank": 29,
         "feature": "SMILES token C",
-        "score": 0.31770652217526213
+        "score": 0.31770652217526213,
+        "percentile_rank": 42.857142857142854
       },
       {
         "rank": 30,
         "feature": "SMILES token \\",
-        "score": 0.31679523114076596
+        "score": 0.31679523114076596,
+        "percentile_rank": 40.816326530612244
       },
       {
         "rank": 31,
         "feature": "SMILES token N",
-        "score": 0.29954315561215833
+        "score": 0.29954315561215833,
+        "percentile_rank": 38.775510204081634
       },
       {
         "rank": 32,
         "feature": "SMILES token F",
-        "score": 0.27997099692967964
+        "score": 0.27997099692967964,
+        "percentile_rank": 36.734693877551024
       },
       {
         "rank": 33,
         "feature": "SMILES token c",
-        "score": 0.278588493950933
+        "score": 0.278588493950933,
+        "percentile_rank": 34.69387755102041
       },
       {
         "rank": 34,
         "feature": "SMILES token Oc",
-        "score": 0.2746570939399404
+        "score": 0.2746570939399404,
+        "percentile_rank": 32.6530612244898
       },
       {
         "rank": 35,
         "feature": "SMILES token [2H]",
-        "score": 0.264949232339859
+        "score": 0.264949232339859,
+        "percentile_rank": 30.612244897959183
       },
       {
         "rank": 36,
         "feature": "SMILES token #",
-        "score": 0.17017239452945154
+        "score": 0.17017239452945154,
+        "percentile_rank": 28.571428571428573
       },
       {
         "rank": 37,
         "feature": "SMILES token 6",
-        "score": 0.16243569892749452
+        "score": 0.16243569892749452,
+        "percentile_rank": 26.53061224489796
       },
       {
         "rank": 38,
         "feature": "SMILES token Cn",
-        "score": 0.1366122173813154
+        "score": 0.1366122173813154,
+        "percentile_rank": 24.489795918367346
       },
       {
         "rank": 39,
         "feature": "SMILES token Cc",
-        "score": 0.10871009961933109
+        "score": 0.10871009961933109,
+        "percentile_rank": 22.448979591836736
       },
       {
         "rank": 40,
         "feature": "SMILES token Fc",
-        "score": 0.09749486229636452
+        "score": 0.09749486229636452,
+        "percentile_rank": 20.408163265306122
       },
       {
         "rank": 41,
         "feature": "SMILES token [C@]",
-        "score": 0.0550546795129776
+        "score": 0.0550546795129776,
+        "percentile_rank": 18.367346938775512
       },
       {
         "rank": 42,
         "feature": "SMILES token [C@@]",
-        "score": 0.028688836842775345
+        "score": 0.028688836842775345,
+        "percentile_rank": 16.3265306122449
       },
       {
         "rank": 43,
         "feature": "SMILES token [n+]",
-        "score": 0.028131509199738503
+        "score": 0.028131509199738503,
+        "percentile_rank": 14.285714285714286
       },
       {
         "rank": 44,
         "feature": "EGFR residue I at position 780",
-        "score": 0.021043351292610167
+        "score": 0.021043351292610167,
+        "percentile_rank": 12.244897959183673
       },
       {
         "rank": 45,
         "feature": "EGFR residue L at position 782",
-        "score": 0.02004787027835846
+        "score": 0.02004787027835846,
+        "percentile_rank": 10.204081632653061
       },
       {
         "rank": 46,
         "feature": "SMILES token [S+]",
-        "score": 0.01983080990612507
+        "score": 0.01983080990612507,
+        "percentile_rank": 8.16326530612245
       },
       {
         "rank": 47,
         "feature": "EGFR residue R at position 977",
-        "score": 0.01776924580335617
+        "score": 0.01776924580335617,
+        "percentile_rank": 6.122448979591836
       },
       {
         "rank": 48,
         "feature": "EGFR residue L at position 792",
-        "score": 0.017442703247070312
+        "score": 0.017442703247070312,
+        "percentile_rank": 4.081632653061225
       },
       {
         "rank": 49,
         "feature": "EGFR residue V at position 726",
-        "score": 0.017361776530742647
+        "score": 0.017361776530742647,
+        "percentile_rank": 2.0408163265306123
       },
       {
         "rank": 50,
         "feature": "EGFR residue A at position 722",
-        "score": 0.017264720797538758
+        "score": 0.017264720797538758,
+        "percentile_rank": 0.0
       }
     ],
     "note": "EGFR residue scores describe the fixed target context; the protein sequence is constant across this dataset."

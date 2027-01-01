@@ -113,252 +113,302 @@
       {
         "rank": 1,
         "feature": "Morgan_329",
-        "score": 0.044007455557584764
+        "score": 0.044007455557584764,
+        "percentile_rank": 100.0
       },
       {
         "rank": 2,
         "feature": "Morgan_1097",
-        "score": 0.04277803972363472
+        "score": 0.04277803972363472,
+        "percentile_rank": 97.95918367346938
       },
       {
         "rank": 3,
         "feature": "Morgan_1226",
-        "score": 0.04108772054314613
+        "score": 0.04108772054314613,
+        "percentile_rank": 95.91836734693878
       },
       {
         "rank": 4,
         "feature": "Morgan_489",
-        "score": 0.04002544805407524
+        "score": 0.04002544805407524,
+        "percentile_rank": 93.87755102040816
       },
       {
         "rank": 5,
         "feature": "Morgan_1367",
-        "score": 0.03894796147942543
+        "score": 0.03894796147942543,
+        "percentile_rank": 91.83673469387755
       },
       {
         "rank": 6,
         "feature": "Morgan_708",
-        "score": 0.03670197799801826
+        "score": 0.03670197799801826,
+        "percentile_rank": 89.79591836734694
       },
       {
         "rank": 7,
         "feature": "Morgan_818",
-        "score": 0.03589945801068097
+        "score": 0.03589945801068097,
+        "percentile_rank": 87.75510204081633
       },
       {
         "rank": 8,
         "feature": "Morgan_944",
-        "score": 0.035556644201278687
+        "score": 0.035556644201278687,
+        "percentile_rank": 85.71428571428571
       },
       {
         "rank": 9,
         "feature": "Morgan_919",
-        "score": 0.035184005938936024
+        "score": 0.035184005938936024,
+        "percentile_rank": 83.6734693877551
       },
       {
         "rank": 10,
         "feature": "Morgan_1810",
-        "score": 0.03462313860654831
+        "score": 0.03462313860654831,
+        "percentile_rank": 81.63265306122449
       },
       {
         "rank": 11,
         "feature": "Morgan_561",
-        "score": 0.034139469265937805
+        "score": 0.034139469265937805,
+        "percentile_rank": 79.59183673469387
       },
       {
         "rank": 12,
         "feature": "TPSA",
-        "score": 0.032344263046979904
+        "score": 0.032344263046979904,
+        "percentile_rank": 77.55102040816327
       },
       {
         "rank": 13,
         "feature": "Morgan_1357",
-        "score": 0.032343650981783864
+        "score": 0.032343650981783864,
+        "percentile_rank": 75.51020408163265
       },
       {
         "rank": 14,
         "feature": "Morgan_366",
-        "score": 0.032020846381783485
+        "score": 0.032020846381783485,
+        "percentile_rank": 73.46938775510205
       },
       {
         "rank": 15,
         "feature": "Morgan_673",
-        "score": 0.03139626607298851
+        "score": 0.03139626607298851,
+        "percentile_rank": 71.42857142857143
       },
       {
         "rank": 16,
         "feature": "Ligand_MW",
-        "score": 0.030075513198971747
+        "score": 0.030075513198971747,
+        "percentile_rank": 69.38775510204081
       },
       {
         "rank": 17,
         "feature": "Morgan_780",
-        "score": 0.02997078523039818
+        "score": 0.02997078523039818,
+        "percentile_rank": 67.34693877551021
       },
       {
         "rank": 18,
         "feature": "Morgan_465",
-        "score": 0.02839728258550167
+        "score": 0.02839728258550167,
+        "percentile_rank": 65.3061224489796
       },
       {
         "rank": 19,
         "feature": "Morgan_1984",
-        "score": 0.028241762518882753
+        "score": 0.028241762518882753,
+        "percentile_rank": 63.265306122448976
       },
       {
         "rank": 20,
         "feature": "Morgan_491",
-        "score": 0.02739419974386692
+        "score": 0.02739419974386692,
+        "percentile_rank": 61.224489795918366
       },
       {
         "rank": 21,
         "feature": "Morgan_1397",
-        "score": 0.027241168869659306
+        "score": 0.027241168869659306,
+        "percentile_rank": 59.183673469387756
       },
       {
         "rank": 22,
         "feature": "Morgan_650",
-        "score": 0.026293279230594636
+        "score": 0.026293279230594636,
+        "percentile_rank": 57.142857142857146
       },
       {
         "rank": 23,
         "feature": "Morgan_888",
-        "score": 0.02451341040432453
+        "score": 0.02451341040432453,
+        "percentile_rank": 55.10204081632653
       },
       {
         "rank": 24,
         "feature": "Morgan_1488",
-        "score": 0.024445782601833343
+        "score": 0.024445782601833343,
+        "percentile_rank": 53.06122448979592
       },
       {
         "rank": 25,
         "feature": "Morgan_1683",
-        "score": 0.024267157912254332
+        "score": 0.024267157912254332,
+        "percentile_rank": 51.02040816326531
       },
       {
         "rank": 26,
         "feature": "Morgan_1157",
-        "score": 0.02418852858245373
+        "score": 0.02418852858245373,
+        "percentile_rank": 48.97959183673469
       },
       {
         "rank": 27,
         "feature": "Morgan_1866",
-        "score": 0.023985637351870537
+        "score": 0.023985637351870537,
+        "percentile_rank": 46.93877551020408
       },
       {
         "rank": 28,
         "feature": "Morgan_1660",
-        "score": 0.023897413024678828
+        "score": 0.023897413024678828,
+        "percentile_rank": 44.89795918367347
       },
       {
         "rank": 29,
         "feature": "Morgan_1581",
-        "score": 0.023365288227796554
+        "score": 0.023365288227796554,
+        "percentile_rank": 42.857142857142854
       },
       {
         "rank": 30,
         "feature": "Morgan_1057",
-        "score": 0.022878034226596355
+        "score": 0.022878034226596355,
+        "percentile_rank": 40.816326530612244
       },
       {
         "rank": 31,
         "feature": "Morgan_228",
-        "score": 0.02270411979407072
+        "score": 0.02270411979407072,
+        "percentile_rank": 38.775510204081634
       },
       {
         "rank": 32,
         "feature": "Morgan_529",
-        "score": 0.02170493024168536
+        "score": 0.02170493024168536,
+        "percentile_rank": 36.734693877551024
       },
       {
         "rank": 33,
         "feature": "Morgan_674",
-        "score": 0.021548941731452942
+        "score": 0.021548941731452942,
+        "percentile_rank": 34.69387755102041
       },
       {
         "rank": 34,
         "feature": "Morgan_1724",
-        "score": 0.02135635931044817
+        "score": 0.02135635931044817,
+        "percentile_rank": 32.6530612244898
       },
       {
         "rank": 35,
         "feature": "Morgan_1917",
-        "score": 0.021304160356521606
+        "score": 0.021304160356521606,
+        "percentile_rank": 30.612244897959183
       },
       {
         "rank": 36,
         "feature": "HBA",
-        "score": 0.021208466589450838
+        "score": 0.021208466589450838,
+        "percentile_rank": 28.571428571428573
       },
       {
         "rank": 37,
         "feature": "Morgan_1076",
-        "score": 0.02090047621168196
+        "score": 0.02090047621168196,
+        "percentile_rank": 26.53061224489796
       },
       {
         "rank": 38,
         "feature": "Morgan_926",
-        "score": 0.02086132876574993
+        "score": 0.02086132876574993,
+        "percentile_rank": 24.489795918367346
       },
       {
         "rank": 39,
         "feature": "Morgan_935",
-        "score": 0.020680270716547967
+        "score": 0.020680270716547967,
+        "percentile_rank": 22.448979591836736
       },
       {
         "rank": 40,
         "feature": "Morgan_830",
-        "score": 0.020578138530254364
+        "score": 0.020578138530254364,
+        "percentile_rank": 20.408163265306122
       },
       {
         "rank": 41,
         "feature": "Morgan_1114",
-        "score": 0.020556024461984634
+        "score": 0.020556024461984634,
+        "percentile_rank": 18.367346938775512
       },
       {
         "rank": 42,
         "feature": "Morgan_790",
-        "score": 0.02049481254070997
+        "score": 0.02049481254070997,
+        "percentile_rank": 16.3265306122449
       },
       {
         "rank": 43,
         "feature": "Morgan_1192",
-        "score": 0.020401224307715893
+        "score": 0.020401224307715893,
+        "percentile_rank": 14.285714285714286
       },
       {
         "rank": 44,
         "feature": "Morgan_381",
-        "score": 0.02036695312708616
+        "score": 0.02036695312708616,
+        "percentile_rank": 12.244897959183673
       },
       {
         "rank": 45,
         "feature": "Morgan_392",
-        "score": 0.020056995563209057
+        "score": 0.020056995563209057,
+        "percentile_rank": 10.204081632653061
       },
       {
         "rank": 46,
         "feature": "Morgan_690",
-        "score": 0.019984275475144385
+        "score": 0.019984275475144385,
+        "percentile_rank": 8.16326530612245
       },
       {
         "rank": 47,
         "feature": "Morgan_1366",
-        "score": 0.019093038886785506
+        "score": 0.019093038886785506,
+        "percentile_rank": 6.122448979591836
       },
       {
         "rank": 48,
         "feature": "Morgan_291",
-        "score": 0.018953331746160984
+        "score": 0.018953331746160984,
+        "percentile_rank": 4.081632653061225
       },
       {
         "rank": 49,
         "feature": "Morgan_843",
-        "score": 0.018785840086638927
+        "score": 0.018785840086638927,
+        "percentile_rank": 2.0408163265306123
       },
       {
         "rank": 50,
         "feature": "Morgan_1136",
-        "score": 0.018636358343064784
+        "score": 0.018636358343064784,
+        "percentile_rank": 0.0
       }
     ]
   }

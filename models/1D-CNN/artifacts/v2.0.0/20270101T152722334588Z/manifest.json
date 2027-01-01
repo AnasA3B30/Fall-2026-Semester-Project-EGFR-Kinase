@@ -113,227 +113,272 @@
       {
         "rank": 1,
         "feature": "SMILES token I",
-        "score": 2.1210389137268066
+        "score": 2.1210389137268066,
+        "percentile_rank": 100.0
       },
       {
         "rank": 2,
         "feature": "SMILES token [C@H]",
-        "score": 1.459467975639858
+        "score": 1.459467975639858,
+        "percentile_rank": 97.72727272727273
       },
       {
         "rank": 3,
         "feature": "SMILES token P",
-        "score": 1.2709954261779786
+        "score": 1.2709954261779786,
+        "percentile_rank": 95.45454545454545
       },
       {
         "rank": 4,
         "feature": "SMILES token B",
-        "score": 1.2103474140167236
+        "score": 1.2103474140167236,
+        "percentile_rank": 93.18181818181819
       },
       {
         "rank": 5,
         "feature": "SMILES token [C@@H]",
-        "score": 0.9251191791735197
+        "score": 0.9251191791735197,
+        "percentile_rank": 90.9090909090909
       },
       {
         "rank": 6,
         "feature": "SMILES token o",
-        "score": 0.7243602785289797
+        "score": 0.7243602785289797,
+        "percentile_rank": 88.63636363636364
       },
       {
         "rank": 7,
         "feature": "SMILES token n",
-        "score": 0.6962998438925638
+        "score": 0.6962998438925638,
+        "percentile_rank": 86.36363636363636
       },
       {
         "rank": 8,
         "feature": "SMILES token [C@]",
-        "score": 0.6588945388793945
+        "score": 0.6588945388793945,
+        "percentile_rank": 84.0909090909091
       },
       {
         "rank": 9,
         "feature": "SMILES token 4",
-        "score": 0.6256994528848617
+        "score": 0.6256994528848617,
+        "percentile_rank": 81.81818181818181
       },
       {
         "rank": 10,
         "feature": "SMILES token Nc",
-        "score": 0.612052580990521
+        "score": 0.612052580990521,
+        "percentile_rank": 79.54545454545455
       },
       {
         "rank": 11,
         "feature": "SMILES token \\",
-        "score": 0.5930668152484697
+        "score": 0.5930668152484697,
+        "percentile_rank": 77.27272727272727
       },
       {
         "rank": 12,
         "feature": "SMILES token [C@@]",
-        "score": 0.5688586235046387
+        "score": 0.5688586235046387,
+        "percentile_rank": 75.0
       },
       {
         "rank": 13,
         "feature": "SMILES token 2",
-        "score": 0.5232100834767125
+        "score": 0.5232100834767125,
+        "percentile_rank": 72.72727272727273
       },
       {
         "rank": 14,
         "feature": "SMILES token Br",
-        "score": 0.5202079608286028
+        "score": 0.5202079608286028,
+        "percentile_rank": 70.45454545454545
       },
       {
         "rank": 15,
         "feature": "SMILES token s",
-        "score": 0.5140221431337554
+        "score": 0.5140221431337554,
+        "percentile_rank": 68.18181818181819
       },
       {
         "rank": 16,
         "feature": "SMILES token [N+]",
-        "score": 0.489289436340332
+        "score": 0.489289436340332,
+        "percentile_rank": 65.9090909090909
       },
       {
         "rank": 17,
         "feature": "SMILES token Sc",
-        "score": 0.4655999501546224
+        "score": 0.4655999501546224,
+        "percentile_rank": 63.63636363636363
       },
       {
         "rank": 18,
         "feature": "SMILES token 1",
-        "score": 0.44074960242114936
+        "score": 0.44074960242114936,
+        "percentile_rank": 61.36363636363637
       },
       {
         "rank": 19,
         "feature": "SMILES token 3",
-        "score": 0.42122253119264885
+        "score": 0.42122253119264885,
+        "percentile_rank": 59.09090909090909
       },
       {
         "rank": 20,
         "feature": "SMILES token [nH]",
-        "score": 0.4079341073321481
+        "score": 0.4079341073321481,
+        "percentile_rank": 56.81818181818182
       },
       {
         "rank": 21,
         "feature": "SMILES token Oc",
-        "score": 0.4040035105407355
+        "score": 0.4040035105407355,
+        "percentile_rank": 54.54545454545455
       },
       {
         "rank": 22,
         "feature": "SMILES token Cl",
-        "score": 0.3965937124716269
+        "score": 0.3965937124716269,
+        "percentile_rank": 52.27272727272727
       },
       {
         "rank": 23,
         "feature": "SMILES token O",
-        "score": 0.3791128031659786
+        "score": 0.3791128031659786,
+        "percentile_rank": 50.0
       },
       {
         "rank": 24,
         "feature": "SMILES token S",
-        "score": 0.3772268732753369
+        "score": 0.3772268732753369,
+        "percentile_rank": 47.72727272727273
       },
       {
         "rank": 25,
         "feature": "SMILES token )",
-        "score": 0.3686885597041847
+        "score": 0.3686885597041847,
+        "percentile_rank": 45.45454545454545
       },
       {
         "rank": 26,
         "feature": "SMILES token [O-]",
-        "score": 0.3639011723654611
+        "score": 0.3639011723654611,
+        "percentile_rank": 43.18181818181818
       },
       {
         "rank": 27,
         "feature": "SMILES token Nn",
-        "score": 0.355548620223999
+        "score": 0.355548620223999,
+        "percentile_rank": 40.90909090909091
       },
       {
         "rank": 28,
         "feature": "SMILES token =",
-        "score": 0.34513771997043213
+        "score": 0.34513771997043213,
+        "percentile_rank": 38.63636363636363
       },
       {
         "rank": 29,
         "feature": "SMILES token 5",
-        "score": 0.3339944758885343
+        "score": 0.3339944758885343,
+        "percentile_rank": 36.36363636363637
       },
       {
         "rank": 30,
         "feature": "SMILES token Cc",
-        "score": 0.3322375683074302
+        "score": 0.3322375683074302,
+        "percentile_rank": 34.09090909090909
       },
       {
         "rank": 31,
         "feature": "SMILES token (",
-        "score": 0.33069235181051587
+        "score": 0.33069235181051587,
+        "percentile_rank": 31.818181818181817
       },
       {
         "rank": 32,
         "feature": "SMILES token C",
-        "score": 0.32488134650686123
+        "score": 0.32488134650686123,
+        "percentile_rank": 29.545454545454547
       },
       {
         "rank": 33,
         "feature": "SMILES token /",
-        "score": 0.30622466287495176
+        "score": 0.30622466287495176,
+        "percentile_rank": 27.272727272727273
       },
       {
         "rank": 34,
         "feature": "SMILES token F",
-        "score": 0.3034954090252864
+        "score": 0.3034954090252864,
+        "percentile_rank": 25.0
       },
       {
         "rank": 35,
         "feature": "SMILES token [2H]",
-        "score": 0.2992335259914398
+        "score": 0.2992335259914398,
+        "percentile_rank": 22.727272727272727
       },
       {
         "rank": 36,
         "feature": "SMILES token N",
-        "score": 0.29646291325353
+        "score": 0.29646291325353,
+        "percentile_rank": 20.454545454545453
       },
       {
         "rank": 37,
         "feature": "SMILES token #",
-        "score": 0.28266625729274575
+        "score": 0.28266625729274575,
+        "percentile_rank": 18.181818181818183
       },
       {
         "rank": 38,
         "feature": "SMILES token c",
-        "score": 0.2797569439565535
+        "score": 0.2797569439565535,
+        "percentile_rank": 15.909090909090908
       },
       {
         "rank": 39,
         "feature": "SMILES token -",
-        "score": 0.1919533540885946
+        "score": 0.1919533540885946,
+        "percentile_rank": 13.636363636363637
       },
       {
         "rank": 40,
         "feature": "SMILES token Fc",
-        "score": 0.16850842129100452
+        "score": 0.16850842129100452,
+        "percentile_rank": 11.363636363636363
       },
       {
         "rank": 41,
         "feature": "SMILES token 6",
-        "score": 0.13712949083562484
+        "score": 0.13712949083562484,
+        "percentile_rank": 9.090909090909092
       },
       {
         "rank": 42,
         "feature": "SMILES token Cn",
-        "score": 0.12304760375112858
+        "score": 0.12304760375112858,
+        "percentile_rank": 6.818181818181818
       },
       {
         "rank": 43,
         "feature": "SMILES token [n+]",
-        "score": 0.11065829545259476
+        "score": 0.11065829545259476,
+        "percentile_rank": 4.545454545454546
       },
       {
         "rank": 44,
         "feature": "SMILES token [S+]",
-        "score": 0.07362984120845795
+        "score": 0.07362984120845795,
+        "percentile_rank": 2.272727272727273
       },
       {
         "rank": 45,
         "feature": "SMILES token 7",
-        "score": 0.04216718673706055
+        "score": 0.04216718673706055,
+        "percentile_rank": 0.0
       }
     ]
   }
