@@ -99,6 +99,268 @@
       "path": "v2.0.0/20270101T153027935355Z/dual_sequence_cnn.pt",
       "sha256": "73135730858c730eec2fa5e9182183af877daaa464311b428b43743994a79583",
       "size_bytes": 1147407
+    },
+    {
+      "path": "v2.0.0/20270101T153027935355Z/feature_importance_top20.png",
+      "sha256": "c76e9510f7eefe9e3ac920a32b9c77153a3969d050ffad3fca8a3fb42fbca6b3",
+      "size_bytes": 170967
     }
-  ]
+  ],
+  "feature_importance": {
+    "method": "embedding_gradient_times_input",
+    "score_label": "Mean absolute gradient-times-embedding attribution on validation data",
+    "features": [
+      {
+        "rank": 1,
+        "feature": "SMILES token I",
+        "score": 3.050360918045044
+      },
+      {
+        "rank": 2,
+        "feature": "SMILES token B",
+        "score": 1.4015625715255737
+      },
+      {
+        "rank": 3,
+        "feature": "SMILES token P",
+        "score": 1.2909653663635254
+      },
+      {
+        "rank": 4,
+        "feature": "SMILES token [C@H]",
+        "score": 1.253360303633052
+      },
+      {
+        "rank": 5,
+        "feature": "SMILES token [C@@H]",
+        "score": 0.94036865234375
+      },
+      {
+        "rank": 6,
+        "feature": "SMILES token n",
+        "score": 0.7302270596914918
+      },
+      {
+        "rank": 7,
+        "feature": "SMILES token Nc",
+        "score": 0.6995880923541573
+      },
+      {
+        "rank": 8,
+        "feature": "SMILES token o",
+        "score": 0.689100347013555
+      },
+      {
+        "rank": 9,
+        "feature": "SMILES token Sc",
+        "score": 0.6673959096272787
+      },
+      {
+        "rank": 10,
+        "feature": "SMILES token [nH]",
+        "score": 0.6525196173252203
+      },
+      {
+        "rank": 11,
+        "feature": "SMILES token 4",
+        "score": 0.5873850838082736
+      },
+      {
+        "rank": 12,
+        "feature": "SMILES token Nn",
+        "score": 0.5701477527618408
+      },
+      {
+        "rank": 13,
+        "feature": "SMILES token 2",
+        "score": 0.5029152688235236
+      },
+      {
+        "rank": 14,
+        "feature": "SMILES token s",
+        "score": 0.5007987712991648
+      },
+      {
+        "rank": 15,
+        "feature": "SMILES token 3",
+        "score": 0.48791225115976755
+      },
+      {
+        "rank": 16,
+        "feature": "SMILES token Cl",
+        "score": 0.48701605925688873
+      },
+      {
+        "rank": 17,
+        "feature": "SMILES token Br",
+        "score": 0.4554002062022257
+      },
+      {
+        "rank": 18,
+        "feature": "SMILES token S",
+        "score": 0.44941186467441946
+      },
+      {
+        "rank": 19,
+        "feature": "SMILES token /",
+        "score": 0.43009281864872684
+      },
+      {
+        "rank": 20,
+        "feature": "SMILES token )",
+        "score": 0.424677720283189
+      },
+      {
+        "rank": 21,
+        "feature": "SMILES token O",
+        "score": 0.41547825476566297
+      },
+      {
+        "rank": 22,
+        "feature": "SMILES token [N+]",
+        "score": 0.3955590438842773
+      },
+      {
+        "rank": 23,
+        "feature": "SMILES token 1",
+        "score": 0.3899654864772801
+      },
+      {
+        "rank": 24,
+        "feature": "SMILES token 5",
+        "score": 0.38961036216485107
+      },
+      {
+        "rank": 25,
+        "feature": "SMILES token -",
+        "score": 0.37706341006891514
+      },
+      {
+        "rank": 26,
+        "feature": "SMILES token [O-]",
+        "score": 0.3620153154645647
+      },
+      {
+        "rank": 27,
+        "feature": "SMILES token (",
+        "score": 0.33476985254329006
+      },
+      {
+        "rank": 28,
+        "feature": "SMILES token =",
+        "score": 0.32790209635777956
+      },
+      {
+        "rank": 29,
+        "feature": "SMILES token C",
+        "score": 0.31770652217526213
+      },
+      {
+        "rank": 30,
+        "feature": "SMILES token \\",
+        "score": 0.31679523114076596
+      },
+      {
+        "rank": 31,
+        "feature": "SMILES token N",
+        "score": 0.29954315561215833
+      },
+      {
+        "rank": 32,
+        "feature": "SMILES token F",
+        "score": 0.27997099692967964
+      },
+      {
+        "rank": 33,
+        "feature": "SMILES token c",
+        "score": 0.278588493950933
+      },
+      {
+        "rank": 34,
+        "feature": "SMILES token Oc",
+        "score": 0.2746570939399404
+      },
+      {
+        "rank": 35,
+        "feature": "SMILES token [2H]",
+        "score": 0.264949232339859
+      },
+      {
+        "rank": 36,
+        "feature": "SMILES token #",
+        "score": 0.17017239452945154
+      },
+      {
+        "rank": 37,
+        "feature": "SMILES token 6",
+        "score": 0.16243569892749452
+      },
+      {
+        "rank": 38,
+        "feature": "SMILES token Cn",
+        "score": 0.1366122173813154
+      },
+      {
+        "rank": 39,
+        "feature": "SMILES token Cc",
+        "score": 0.10871009961933109
+      },
+      {
+        "rank": 40,
+        "feature": "SMILES token Fc",
+        "score": 0.09749486229636452
+      },
+      {
+        "rank": 41,
+        "feature": "SMILES token [C@]",
+        "score": 0.0550546795129776
+      },
+      {
+        "rank": 42,
+        "feature": "SMILES token [C@@]",
+        "score": 0.028688836842775345
+      },
+      {
+        "rank": 43,
+        "feature": "SMILES token [n+]",
+        "score": 0.028131509199738503
+      },
+      {
+        "rank": 44,
+        "feature": "EGFR residue I at position 780",
+        "score": 0.021043351292610167
+      },
+      {
+        "rank": 45,
+        "feature": "EGFR residue L at position 782",
+        "score": 0.02004787027835846
+      },
+      {
+        "rank": 46,
+        "feature": "SMILES token [S+]",
+        "score": 0.01983080990612507
+      },
+      {
+        "rank": 47,
+        "feature": "EGFR residue R at position 977",
+        "score": 0.01776924580335617
+      },
+      {
+        "rank": 48,
+        "feature": "EGFR residue L at position 792",
+        "score": 0.017442703247070312
+      },
+      {
+        "rank": 49,
+        "feature": "EGFR residue V at position 726",
+        "score": 0.017361776530742647
+      },
+      {
+        "rank": 50,
+        "feature": "EGFR residue A at position 722",
+        "score": 0.017264720797538758
+      }
+    ],
+    "note": "EGFR residue scores describe the fixed target context; the protein sequence is constant across this dataset."
+  }
 }

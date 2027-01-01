@@ -99,6 +99,16 @@
       "path": "v2.0.0/20270101T154257348484Z/mean_baseline.joblib",
       "sha256": "69613a9cf7889b3c0fed9682e35357f180044978b651930a46ba177a37744475",
       "size_bytes": 2241
+    },
+    {
+      "path": "v2.0.0/20270101T154257348484Z/feature_importance_top20.png",
+      "sha256": "7a8bfce826befc642b60720b99665bed64deff0cb763ef687f9d4f24bb6155c8",
+      "size_bytes": 49379
     }
-  ]
+  ],
+  "feature_importance": {
+    "method": "no_input_features",
+    "score_label": "No feature importance score",
+    "features": []
+  }
 }

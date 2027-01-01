@@ -99,6 +99,252 @@
       "path": "v2.0.0/20270101T153508915163Z/graph_attention.pt",
       "sha256": "781bed8d8c2822aaab5a037cef8884c51b578e9d101c082b153e96155df04cc0",
       "size_bytes": 1781074
+    },
+    {
+      "path": "v2.0.0/20270101T153508915163Z/feature_importance_top20.png",
+      "sha256": "5e7854c5a139f6d05ac11295599f74b238dfdec24773b0bbd2319d50bba2fbf5",
+      "size_bytes": 179763
     }
-  ]
+  ],
+  "feature_importance": {
+    "method": "gradient_times_input",
+    "score_label": "Mean absolute gradient-times-input attribution on validation data",
+    "features": [
+      {
+        "rank": 1,
+        "feature": "Atom total_hydrogens_0",
+        "score": 0.04364704303443432
+      },
+      {
+        "rank": 2,
+        "feature": "Atom element_6",
+        "score": 0.04209482185542583
+      },
+      {
+        "rank": 3,
+        "feature": "Atom chiral_unspecified",
+        "score": 0.04168810024857521
+      },
+      {
+        "rank": 4,
+        "feature": "Atom degree_3",
+        "score": 0.04097015634179115
+      },
+      {
+        "rank": 5,
+        "feature": "Atom total_hydrogens_1",
+        "score": 0.03468247484415769
+      },
+      {
+        "rank": 6,
+        "feature": "Atom hybridization_SP2",
+        "score": 0.03346680551767349
+      },
+      {
+        "rank": 7,
+        "feature": "Atom aromatic",
+        "score": 0.03158866986632347
+      },
+      {
+        "rank": 8,
+        "feature": "Bond conjugated",
+        "score": 0.030689421482384203
+      },
+      {
+        "rank": 9,
+        "feature": "Atom formal_charge_0",
+        "score": 0.027665930241346358
+      },
+      {
+        "rank": 10,
+        "feature": "Bond in_ring",
+        "score": 0.026918683759868146
+      },
+      {
+        "rank": 11,
+        "feature": "Bond single_bond",
+        "score": 0.022110059298574923
+      },
+      {
+        "rank": 12,
+        "feature": "Atom element_7",
+        "score": 0.019121326878666876
+      },
+      {
+        "rank": 13,
+        "feature": "Bond aromatic_bond",
+        "score": 0.015394669119268655
+      },
+      {
+        "rank": 14,
+        "feature": "Atom total_hydrogens_2",
+        "score": 0.009939071210101246
+      },
+      {
+        "rank": 15,
+        "feature": "Atom degree_2",
+        "score": 0.00845823623239994
+      },
+      {
+        "rank": 16,
+        "feature": "Atom degree_4",
+        "score": 0.00815590717829764
+      },
+      {
+        "rank": 17,
+        "feature": "Atom element_8",
+        "score": 0.007203780661802739
+      },
+      {
+        "rank": 18,
+        "feature": "Atom hybridization_SP3",
+        "score": 0.005773697001859546
+      },
+      {
+        "rank": 19,
+        "feature": "Bond double_bond",
+        "score": 0.004239490791223943
+      },
+      {
+        "rank": 20,
+        "feature": "Atom degree_1",
+        "score": 0.002541375462897122
+      },
+      {
+        "rank": 21,
+        "feature": "Atom total_hydrogens_3",
+        "score": 0.0018707728595472872
+      },
+      {
+        "rank": 22,
+        "feature": "Atom hybridization_SP",
+        "score": 0.0016122330242069438
+      },
+      {
+        "rank": 23,
+        "feature": "Atom element_9",
+        "score": 0.001367888122331351
+      },
+      {
+        "rank": 24,
+        "feature": "Atom element_17",
+        "score": 0.0008742715348489582
+      },
+      {
+        "rank": 25,
+        "feature": "Atom element_16",
+        "score": 0.0007849414454540238
+      },
+      {
+        "rank": 26,
+        "feature": "Atom chiral_ccw",
+        "score": 0.0007506891051889397
+      },
+      {
+        "rank": 27,
+        "feature": "Atom chiral_cw",
+        "score": 0.00044273834773775886
+      },
+      {
+        "rank": 28,
+        "feature": "Bond triple_bond",
+        "score": 0.00037653027357009705
+      },
+      {
+        "rank": 29,
+        "feature": "Atom formal_charge_1",
+        "score": 0.00030403650816879235
+      },
+      {
+        "rank": 30,
+        "feature": "Atom element_35",
+        "score": 0.0002473942809047003
+      },
+      {
+        "rank": 31,
+        "feature": "Atom formal_charge_-1",
+        "score": 0.00013102071579851327
+      },
+      {
+        "rank": 32,
+        "feature": "Atom element_15",
+        "score": 1.3444715358446047e-05
+      },
+      {
+        "rank": 33,
+        "feature": "Atom element_other",
+        "score": 9.58660020842217e-06
+      },
+      {
+        "rank": 34,
+        "feature": "Atom hybridization_other",
+        "score": 9.080934978555888e-06
+      },
+      {
+        "rank": 35,
+        "feature": "Atom element_53",
+        "score": 1.1681794603646266e-06
+      },
+      {
+        "rank": 36,
+        "feature": "Atom degree_0",
+        "score": 0.0
+      },
+      {
+        "rank": 37,
+        "feature": "Atom degree_5",
+        "score": 0.0
+      },
+      {
+        "rank": 38,
+        "feature": "Atom degree_other",
+        "score": 0.0
+      },
+      {
+        "rank": 39,
+        "feature": "Atom formal_charge_-2",
+        "score": 0.0
+      },
+      {
+        "rank": 40,
+        "feature": "Atom formal_charge_2",
+        "score": 0.0
+      },
+      {
+        "rank": 41,
+        "feature": "Atom formal_charge_other",
+        "score": 0.0
+      },
+      {
+        "rank": 42,
+        "feature": "Atom hybridization_SP3D",
+        "score": 0.0
+      },
+      {
+        "rank": 43,
+        "feature": "Atom hybridization_SP3D2",
+        "score": 0.0
+      },
+      {
+        "rank": 44,
+        "feature": "Atom total_hydrogens_4",
+        "score": 0.0
+      },
+      {
+        "rank": 45,
+        "feature": "Atom total_hydrogens_other",
+        "score": 0.0
+      },
+      {
+        "rank": 46,
+        "feature": "Atom chiral_other",
+        "score": 0.0
+      },
+      {
+        "rank": 47,
+        "feature": "Bond other_bond_type",
+        "score": 0.0
+      }
+    ]
+  }
 }

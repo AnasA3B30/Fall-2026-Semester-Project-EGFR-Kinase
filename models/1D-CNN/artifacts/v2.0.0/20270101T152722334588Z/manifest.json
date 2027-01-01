@@ -99,6 +99,242 @@
       "path": "v2.0.0/20270101T152722334588Z/smiles_cnn.pt",
       "sha256": "741807f1498a898ced19b964917f36d8e843147324930396ece79fd01f3a0d64",
       "size_bytes": 547125
+    },
+    {
+      "path": "v2.0.0/20270101T152722334588Z/feature_importance_top20.png",
+      "sha256": "2f6b6c30431b2c4f0dcd36d6b686c98052b27c46d8589ca24bfb038f21358a16",
+      "size_bytes": 164471
     }
-  ]
+  ],
+  "feature_importance": {
+    "method": "embedding_gradient_times_input",
+    "score_label": "Mean absolute gradient-times-embedding attribution on validation data",
+    "features": [
+      {
+        "rank": 1,
+        "feature": "SMILES token I",
+        "score": 2.1210389137268066
+      },
+      {
+        "rank": 2,
+        "feature": "SMILES token [C@H]",
+        "score": 1.459467975639858
+      },
+      {
+        "rank": 3,
+        "feature": "SMILES token P",
+        "score": 1.2709954261779786
+      },
+      {
+        "rank": 4,
+        "feature": "SMILES token B",
+        "score": 1.2103474140167236
+      },
+      {
+        "rank": 5,
+        "feature": "SMILES token [C@@H]",
+        "score": 0.9251191791735197
+      },
+      {
+        "rank": 6,
+        "feature": "SMILES token o",
+        "score": 0.7243602785289797
+      },
+      {
+        "rank": 7,
+        "feature": "SMILES token n",
+        "score": 0.6962998438925638
+      },
+      {
+        "rank": 8,
+        "feature": "SMILES token [C@]",
+        "score": 0.6588945388793945
+      },
+      {
+        "rank": 9,
+        "feature": "SMILES token 4",
+        "score": 0.6256994528848617
+      },
+      {
+        "rank": 10,
+        "feature": "SMILES token Nc",
+        "score": 0.612052580990521
+      },
+      {
+        "rank": 11,
+        "feature": "SMILES token \\",
+        "score": 0.5930668152484697
+      },
+      {
+        "rank": 12,
+        "feature": "SMILES token [C@@]",
+        "score": 0.5688586235046387
+      },
+      {
+        "rank": 13,
+        "feature": "SMILES token 2",
+        "score": 0.5232100834767125
+      },
+      {
+        "rank": 14,
+        "feature": "SMILES token Br",
+        "score": 0.5202079608286028
+      },
+      {
+        "rank": 15,
+        "feature": "SMILES token s",
+        "score": 0.5140221431337554
+      },
+      {
+        "rank": 16,
+        "feature": "SMILES token [N+]",
+        "score": 0.489289436340332
+      },
+      {
+        "rank": 17,
+        "feature": "SMILES token Sc",
+        "score": 0.4655999501546224
+      },
+      {
+        "rank": 18,
+        "feature": "SMILES token 1",
+        "score": 0.44074960242114936
+      },
+      {
+        "rank": 19,
+        "feature": "SMILES token 3",
+        "score": 0.42122253119264885
+      },
+      {
+        "rank": 20,
+        "feature": "SMILES token [nH]",
+        "score": 0.4079341073321481
+      },
+      {
+        "rank": 21,
+        "feature": "SMILES token Oc",
+        "score": 0.4040035105407355
+      },
+      {
+        "rank": 22,
+        "feature": "SMILES token Cl",
+        "score": 0.3965937124716269
+      },
+      {
+        "rank": 23,
+        "feature": "SMILES token O",
+        "score": 0.3791128031659786
+      },
+      {
+        "rank": 24,
+        "feature": "SMILES token S",
+        "score": 0.3772268732753369
+      },
+      {
+        "rank": 25,
+        "feature": "SMILES token )",
+        "score": 0.3686885597041847
+      },
+      {
+        "rank": 26,
+        "feature": "SMILES token [O-]",
+        "score": 0.3639011723654611
+      },
+      {
+        "rank": 27,
+        "feature": "SMILES token Nn",
+        "score": 0.355548620223999
+      },
+      {
+        "rank": 28,
+        "feature": "SMILES token =",
+        "score": 0.34513771997043213
+      },
+      {
+        "rank": 29,
+        "feature": "SMILES token 5",
+        "score": 0.3339944758885343
+      },
+      {
+        "rank": 30,
+        "feature": "SMILES token Cc",
+        "score": 0.3322375683074302
+      },
+      {
+        "rank": 31,
+        "feature": "SMILES token (",
+        "score": 0.33069235181051587
+      },
+      {
+        "rank": 32,
+        "feature": "SMILES token C",
+        "score": 0.32488134650686123
+      },
+      {
+        "rank": 33,
+        "feature": "SMILES token /",
+        "score": 0.30622466287495176
+      },
+      {
+        "rank": 34,
+        "feature": "SMILES token F",
+        "score": 0.3034954090252864
+      },
+      {
+        "rank": 35,
+        "feature": "SMILES token [2H]",
+        "score": 0.2992335259914398
+      },
+      {
+        "rank": 36,
+        "feature": "SMILES token N",
+        "score": 0.29646291325353
+      },
+      {
+        "rank": 37,
+        "feature": "SMILES token #",
+        "score": 0.28266625729274575
+      },
+      {
+        "rank": 38,
+        "feature": "SMILES token c",
+        "score": 0.2797569439565535
+      },
+      {
+        "rank": 39,
+        "feature": "SMILES token -",
+        "score": 0.1919533540885946
+      },
+      {
+        "rank": 40,
+        "feature": "SMILES token Fc",
+        "score": 0.16850842129100452
+      },
+      {
+        "rank": 41,
+        "feature": "SMILES token 6",
+        "score": 0.13712949083562484
+      },
+      {
+        "rank": 42,
+        "feature": "SMILES token Cn",
+        "score": 0.12304760375112858
+      },
+      {
+        "rank": 43,
+        "feature": "SMILES token [n+]",
+        "score": 0.11065829545259476
+      },
+      {
+        "rank": 44,
+        "feature": "SMILES token [S+]",
+        "score": 0.07362984120845795
+      },
+      {
+        "rank": 45,
+        "feature": "SMILES token 7",
+        "score": 0.04216718673706055
+      }
+    ]
+  }
 }
