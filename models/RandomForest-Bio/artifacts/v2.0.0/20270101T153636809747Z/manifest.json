@@ -1,0 +1,104 @@
+{
+  "run_id": "20270101T153636809747Z",
+  "model": "RandomForest-Bio",
+  "dataset_version": "v2.0.0",
+  "dataset": {
+    "version": "v2.0.0",
+    "path": "data/versions/v2.0.0/EGFR_Kinase_IC50_Features.csv",
+    "sha256": "9e1c7d7ccdf022ffa814a2f08a67fcd30d922a56394ec1a0014edfc6643fdfb2",
+    "record_count": 8529,
+    "unique_molecule_ids": 8529,
+    "unique_structures": 8529,
+    "manifest_path": "data/versions/v2.0.0/manifest.json",
+    "manifest_sha256": "91dd63c60b2928c9265b48071fd3114546470d40ded820b65a6e260025f1f6a8",
+    "curation": {
+      "steps": [
+        {
+          "step": "No mutants in description",
+          "rule": "Exclude descriptions naming mutants, variants, mutation experiments, or common mutation notation",
+          "input_records": 26600,
+          "retained_records": 18323,
+          "excluded_records": 8277
+        },
+        {
+          "step": "Valid molecule and assay IDs",
+          "rule": "Require non-empty ChEMBL molecule and assay identifiers",
+          "input_records": 18323,
+          "retained_records": 18323,
+          "excluded_records": 0
+        },
+        {
+          "step": "Assay type B only",
+          "rule": "assay_type == 'B'",
+          "input_records": 18323,
+          "retained_records": 16649,
+          "excluded_records": 1674
+        },
+        {
+          "step": "No potential duplicates",
+          "rule": "Retain only ChEMBL potential_duplicate == false",
+          "input_records": 16649,
+          "retained_records": 15099,
+          "excluded_records": 1550
+        },
+        {
+          "step": "No assay variant mutations",
+          "rule": "assay_variant_mutation is empty",
+          "input_records": 15099,
+          "retained_records": 15062,
+          "excluded_records": 37
+        },
+        {
+          "step": "Valid exact IC50 in nM",
+          "rule": "standard_type == IC50, standard_units == nM, standard_relation == '=', standard_value > 0",
+          "input_records": 15062,
+          "retained_records": 10708,
+          "excluded_records": 4354
+        },
+        {
+          "step": "Valid standardized desalted SMILES",
+          "rule": "RDKit Cleanup, largest-fragment parent selection, uncharging, and canonical isomeric SMILES",
+          "input_records": 10708,
+          "retained_records": 10691,
+          "excluded_records": 17
+        },
+        {
+          "step": "Contains carbon atoms",
+          "rule": "At least one atom has atomic number 6",
+          "input_records": 10691,
+          "retained_records": 10690,
+          "excluded_records": 1
+        },
+        {
+          "step": "pIC50 range",
+          "rule": "Strict bounds: 3 < pIC50 < 12",
+          "input_records": 10690,
+          "retained_records": 10644,
+          "excluded_records": 46
+        },
+        {
+          "step": "At least one ring and valid scaffold",
+          "rule": "Non-empty RDKit Bemis-Murcko scaffold",
+          "input_records": 10644,
+          "retained_records": 10643,
+          "excluded_records": 1
+        },
+        {
+          "step": "Final unique molecules",
+          "rule": "Group by desalted canonical isomeric SMILES and use median pIC50",
+          "input_records": 10643,
+          "retained_records": 8529,
+          "excluded_records": 2114
+        }
+      ],
+      "label_aggregation": "Median pIC50 per desalted canonical structure; source values and activity, assay, and molecule IDs are retained as JSON columns."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "v2.0.0/20270101T153636809747Z/random_forest.joblib",
+      "sha256": "4d47414090e051b788726b27ffcc92441a2e02541d3fae70d6452026562d580b",
+      "size_bytes": 93824413
+    }
+  ]
+}

@@ -1,55 +1,136 @@
 {
-  "run_id": "20270101T141459652714Z",
-  "recorded_at_utc": "2027-01-01T14:14:59.660867+00:00",
+  "run_id": "20270101T152722334588Z",
+  "recorded_at_utc": "2027-01-01T15:27:22.355519+00:00",
   "model": "1D-CNN",
-  "artifact": "v1.0.0/20270101T141459652714Z/smiles_cnn.pt",
+  "artifact": "v2.0.0/20270101T152722334588Z/smiles_cnn.pt",
   "artifacts": [
     {
-      "path": "v1.0.0/20270101T141459652714Z/smiles_cnn.pt",
-      "sha256": "a0cd3287f8f1846fa3688980c44ea411814e2163aaba9fca02d398854735adf5",
-      "size_bytes": 547189
+      "path": "v2.0.0/20270101T152722334588Z/smiles_cnn.pt",
+      "sha256": "741807f1498a898ced19b964917f36d8e843147324930396ece79fd01f3a0d64",
+      "size_bytes": 547125
     }
   ],
-  "artifact_manifest": "v1.0.0/20270101T141459652714Z/manifest.json",
+  "artifact_manifest": "v2.0.0/20270101T152722334588Z/manifest.json",
   "split": {
     "strategy": "deterministic Murcko scaffold holdout",
     "source": "precomputed split column in modeling CSV",
     "partitions": {
       "train": {
-        "rows": 13738,
-        "unique_molecules": 7740,
-        "unique_scaffolds": 2695
+        "rows": 5969,
+        "unique_molecules": 5969,
+        "unique_scaffolds": 2091
       },
       "validation": {
-        "rows": 2944,
-        "unique_molecules": 1493,
-        "unique_scaffolds": 574
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
       },
       "test": {
-        "rows": 2944,
-        "unique_molecules": 1601,
-        "unique_scaffolds": 575
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
       }
     }
   },
   "dataset": {
-    "version": "v1.0.0",
-    "path": "data/versions/v1.0.0/EGFR_Kinase_IC50_CNN_GNN.csv",
-    "sha256": "22bf95906a7042dfb08c717c4321b944b6bdbff8ce75ca54058d37f3fbca5348",
-    "record_count": 19626,
-    "unique_molecule_ids": 10834,
-    "unique_structures": 10834,
-    "manifest_path": "data/versions/v1.0.0/manifest.json",
-    "manifest_sha256": "c3df41422809e28bf51b01d657e6fa4b285931dceff8383e90a443d9c6c0259a",
-    "curation": null
+    "version": "v2.0.0",
+    "path": "data/versions/v2.0.0/EGFR_Kinase_IC50_CNN_GNN.csv",
+    "sha256": "546ef8997d8b614d62079d3d68bb34bb988d4efb0e517021d99c39fb788cf0a9",
+    "record_count": 8529,
+    "unique_molecule_ids": 8529,
+    "unique_structures": 8529,
+    "manifest_path": "data/versions/v2.0.0/manifest.json",
+    "manifest_sha256": "91dd63c60b2928c9265b48071fd3114546470d40ded820b65a6e260025f1f6a8",
+    "curation": {
+      "steps": [
+        {
+          "step": "No mutants in description",
+          "rule": "Exclude descriptions naming mutants, variants, mutation experiments, or common mutation notation",
+          "input_records": 26600,
+          "retained_records": 18323,
+          "excluded_records": 8277
+        },
+        {
+          "step": "Valid molecule and assay IDs",
+          "rule": "Require non-empty ChEMBL molecule and assay identifiers",
+          "input_records": 18323,
+          "retained_records": 18323,
+          "excluded_records": 0
+        },
+        {
+          "step": "Assay type B only",
+          "rule": "assay_type == 'B'",
+          "input_records": 18323,
+          "retained_records": 16649,
+          "excluded_records": 1674
+        },
+        {
+          "step": "No potential duplicates",
+          "rule": "Retain only ChEMBL potential_duplicate == false",
+          "input_records": 16649,
+          "retained_records": 15099,
+          "excluded_records": 1550
+        },
+        {
+          "step": "No assay variant mutations",
+          "rule": "assay_variant_mutation is empty",
+          "input_records": 15099,
+          "retained_records": 15062,
+          "excluded_records": 37
+        },
+        {
+          "step": "Valid exact IC50 in nM",
+          "rule": "standard_type == IC50, standard_units == nM, standard_relation == '=', standard_value > 0",
+          "input_records": 15062,
+          "retained_records": 10708,
+          "excluded_records": 4354
+        },
+        {
+          "step": "Valid standardized desalted SMILES",
+          "rule": "RDKit Cleanup, largest-fragment parent selection, uncharging, and canonical isomeric SMILES",
+          "input_records": 10708,
+          "retained_records": 10691,
+          "excluded_records": 17
+        },
+        {
+          "step": "Contains carbon atoms",
+          "rule": "At least one atom has atomic number 6",
+          "input_records": 10691,
+          "retained_records": 10690,
+          "excluded_records": 1
+        },
+        {
+          "step": "pIC50 range",
+          "rule": "Strict bounds: 3 < pIC50 < 12",
+          "input_records": 10690,
+          "retained_records": 10644,
+          "excluded_records": 46
+        },
+        {
+          "step": "At least one ring and valid scaffold",
+          "rule": "Non-empty RDKit Bemis-Murcko scaffold",
+          "input_records": 10644,
+          "retained_records": 10643,
+          "excluded_records": 1
+        },
+        {
+          "step": "Final unique molecules",
+          "rule": "Group by desalted canonical isomeric SMILES and use median pIC50",
+          "input_records": 10643,
+          "retained_records": 8529,
+          "excluded_records": 2114
+        }
+      ],
+      "label_aggregation": "Median pIC50 per desalted canonical structure; source values and activity, assay, and molecule IDs are retained as JSON columns."
+    }
   },
   "architecture": {
     "implementation": "torch.nn.Module",
     "model_class": "SmilesCNN",
     "module_count": 14,
     "parameter_counts": {
-      "total": 135361,
-      "trainable": 135361
+      "total": 134977,
+      "trainable": 134977
     },
     "module_tree": {
       "class": "SmilesCNN",
@@ -62,15 +143,15 @@
           "layer": {
             "class": "Embedding",
             "config": {
-              "num_embeddings": 59,
+              "num_embeddings": 53,
               "embedding_dim": 64,
               "padding_idx": 0,
               "norm_type": 2.0,
               "scale_grad_by_freq": false,
               "sparse": false
             },
-            "parameters": 3776,
-            "trainable_parameters": 3776,
+            "parameters": 3392,
+            "trainable_parameters": 3392,
             "children": []
           }
         },
@@ -262,7 +343,7 @@
       ]
     },
     "input": {
-      "smiles_vocabulary_size": 59,
+      "smiles_vocabulary_size": 53,
       "max_sequence_length": 177,
       "padding_id": 0,
       "unknown_id": 1,
@@ -282,20 +363,20 @@
     "optimizer": "AdamW",
     "learning_rate": 0.001,
     "loss": "MSELoss",
-    "max_epochs": 150,
+    "max_epochs": 50,
     "early_stopping_patience": 15,
     "batch_size": 256,
     "seed": 42,
     "device": "cuda"
   },
   "validation_metrics": {
-    "rmse": 1.071800311631038,
-    "mae": 0.8292891383171082,
-    "r2": 0.32846421003341675
+    "rmse": 0.9425782944718235,
+    "mae": 0.7184959650039673,
+    "r2": 0.5848722457885742
   },
   "test_metrics": {
-    "rmse": 1.0769606121302469,
-    "mae": 0.8334277868270874,
-    "r2": 0.3691033124923706
+    "rmse": 1.0750043735858752,
+    "mae": 0.8361913561820984,
+    "r2": 0.43686574697494507
   }
 }

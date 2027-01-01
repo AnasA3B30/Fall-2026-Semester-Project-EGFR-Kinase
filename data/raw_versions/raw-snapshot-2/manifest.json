@@ -1,0 +1,51 @@
+{
+  "snapshot_version": "raw-snapshot-2",
+  "downloaded_at_utc": "2027-01-01T14:22:37.337588+00:00",
+  "source": "ChEMBL webresource activity endpoint",
+  "query": {
+    "target_chembl_id": "CHEMBL203",
+    "standard_type": "IC50"
+  },
+  "requested_fields": [
+    "activity_id",
+    "assay_chembl_id",
+    "assay_description",
+    "assay_type",
+    "assay_variant_accession",
+    "assay_variant_mutation",
+    "canonical_smiles",
+    "molecule_chembl_id",
+    "potential_duplicate",
+    "standard_relation",
+    "standard_type",
+    "standard_units",
+    "standard_value",
+    "target_chembl_id"
+  ],
+  "record_count": 26600,
+  "columns": [
+    "activity_id",
+    "assay_chembl_id",
+    "assay_description",
+    "assay_type",
+    "assay_variant_accession",
+    "assay_variant_mutation",
+    "canonical_smiles",
+    "molecule_chembl_id",
+    "potential_duplicate",
+    "relation",
+    "standard_relation",
+    "standard_type",
+    "standard_units",
+    "standard_value",
+    "target_chembl_id",
+    "type",
+    "units",
+    "value",
+    "source_snapshot_version"
+  ],
+  "artifact": {
+    "path": "EGFR_Kinase_IC50_Raw.csv",
+    "sha256": "0f956b4768036b80f6400d38d39b777ccccfece1ea68c2c4eeb98fbab1921e14"
+  }
+}

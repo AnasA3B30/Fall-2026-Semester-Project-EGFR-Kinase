@@ -1,0 +1,535 @@
+{
+  "run_id": "20270101T153027935355Z",
+  "recorded_at_utc": "2027-01-01T15:30:27.951016+00:00",
+  "model": "CNN-Sequence",
+  "artifact": "v2.0.0/20270101T153027935355Z/dual_sequence_cnn.pt",
+  "artifacts": [
+    {
+      "path": "v2.0.0/20270101T153027935355Z/dual_sequence_cnn.pt",
+      "sha256": "73135730858c730eec2fa5e9182183af877daaa464311b428b43743994a79583",
+      "size_bytes": 1147407
+    }
+  ],
+  "artifact_manifest": "v2.0.0/20270101T153027935355Z/manifest.json",
+  "split": {
+    "strategy": "deterministic Murcko scaffold holdout",
+    "source": "precomputed split column in modeling CSV",
+    "partitions": {
+      "train": {
+        "rows": 5969,
+        "unique_molecules": 5969,
+        "unique_scaffolds": 2091
+      },
+      "validation": {
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
+      },
+      "test": {
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
+      }
+    }
+  },
+  "dataset": {
+    "version": "v2.0.0",
+    "path": "data/versions/v2.0.0/EGFR_Kinase_IC50_CNN_GNN.csv",
+    "sha256": "546ef8997d8b614d62079d3d68bb34bb988d4efb0e517021d99c39fb788cf0a9",
+    "record_count": 8529,
+    "unique_molecule_ids": 8529,
+    "unique_structures": 8529,
+    "manifest_path": "data/versions/v2.0.0/manifest.json",
+    "manifest_sha256": "91dd63c60b2928c9265b48071fd3114546470d40ded820b65a6e260025f1f6a8",
+    "curation": {
+      "steps": [
+        {
+          "step": "No mutants in description",
+          "rule": "Exclude descriptions naming mutants, variants, mutation experiments, or common mutation notation",
+          "input_records": 26600,
+          "retained_records": 18323,
+          "excluded_records": 8277
+        },
+        {
+          "step": "Valid molecule and assay IDs",
+          "rule": "Require non-empty ChEMBL molecule and assay identifiers",
+          "input_records": 18323,
+          "retained_records": 18323,
+          "excluded_records": 0
+        },
+        {
+          "step": "Assay type B only",
+          "rule": "assay_type == 'B'",
+          "input_records": 18323,
+          "retained_records": 16649,
+          "excluded_records": 1674
+        },
+        {
+          "step": "No potential duplicates",
+          "rule": "Retain only ChEMBL potential_duplicate == false",
+          "input_records": 16649,
+          "retained_records": 15099,
+          "excluded_records": 1550
+        },
+        {
+          "step": "No assay variant mutations",
+          "rule": "assay_variant_mutation is empty",
+          "input_records": 15099,
+          "retained_records": 15062,
+          "excluded_records": 37
+        },
+        {
+          "step": "Valid exact IC50 in nM",
+          "rule": "standard_type == IC50, standard_units == nM, standard_relation == '=', standard_value > 0",
+          "input_records": 15062,
+          "retained_records": 10708,
+          "excluded_records": 4354
+        },
+        {
+          "step": "Valid standardized desalted SMILES",
+          "rule": "RDKit Cleanup, largest-fragment parent selection, uncharging, and canonical isomeric SMILES",
+          "input_records": 10708,
+          "retained_records": 10691,
+          "excluded_records": 17
+        },
+        {
+          "step": "Contains carbon atoms",
+          "rule": "At least one atom has atomic number 6",
+          "input_records": 10691,
+          "retained_records": 10690,
+          "excluded_records": 1
+        },
+        {
+          "step": "pIC50 range",
+          "rule": "Strict bounds: 3 < pIC50 < 12",
+          "input_records": 10690,
+          "retained_records": 10644,
+          "excluded_records": 46
+        },
+        {
+          "step": "At least one ring and valid scaffold",
+          "rule": "Non-empty RDKit Bemis-Murcko scaffold",
+          "input_records": 10644,
+          "retained_records": 10643,
+          "excluded_records": 1
+        },
+        {
+          "step": "Final unique molecules",
+          "rule": "Group by desalted canonical isomeric SMILES and use median pIC50",
+          "input_records": 10643,
+          "retained_records": 8529,
+          "excluded_records": 2114
+        }
+      ],
+      "label_aggregation": "Median pIC50 per desalted canonical structure; source values and activity, assay, and molecule IDs are retained as JSON columns."
+    }
+  },
+  "architecture": {
+    "implementation": "torch.nn.Module",
+    "model_class": "DualSequenceCNN",
+    "module_count": 23,
+    "parameter_counts": {
+      "total": 284353,
+      "trainable": 284353
+    },
+    "module_tree": {
+      "class": "DualSequenceCNN",
+      "config": {},
+      "parameters": 0,
+      "trainable_parameters": 0,
+      "children": [
+        {
+          "name": "smiles_encoder",
+          "layer": {
+            "class": "SequenceEncoder",
+            "config": {},
+            "parameters": 0,
+            "trainable_parameters": 0,
+            "children": [
+              {
+                "name": "embedding",
+                "layer": {
+                  "class": "Embedding",
+                  "config": {
+                    "num_embeddings": 53,
+                    "embedding_dim": 64,
+                    "padding_idx": 0,
+                    "norm_type": 2.0,
+                    "scale_grad_by_freq": false,
+                    "sparse": false
+                  },
+                  "parameters": 3392,
+                  "trainable_parameters": 3392,
+                  "children": []
+                }
+              },
+              {
+                "name": "convolutions",
+                "layer": {
+                  "class": "Sequential",
+                  "config": {},
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": [
+                    {
+                      "name": "0",
+                      "layer": {
+                        "class": "Conv1d",
+                        "config": {
+                          "in_channels": 64,
+                          "out_channels": 128,
+                          "kernel_size": [
+                            5
+                          ],
+                          "stride": [
+                            1
+                          ],
+                          "padding": [
+                            2
+                          ],
+                          "dilation": [
+                            1
+                          ],
+                          "transposed": false,
+                          "output_padding": [
+                            0
+                          ],
+                          "groups": 1,
+                          "padding_mode": "zeros"
+                        },
+                        "parameters": 41088,
+                        "trainable_parameters": 41088,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "layer": {
+                        "class": "ReLU",
+                        "config": {
+                          "inplace": false
+                        },
+                        "parameters": 0,
+                        "trainable_parameters": 0,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "2",
+                      "layer": {
+                        "class": "Conv1d",
+                        "config": {
+                          "in_channels": 128,
+                          "out_channels": 128,
+                          "kernel_size": [
+                            5
+                          ],
+                          "stride": [
+                            1
+                          ],
+                          "padding": [
+                            2
+                          ],
+                          "dilation": [
+                            1
+                          ],
+                          "transposed": false,
+                          "output_padding": [
+                            0
+                          ],
+                          "groups": 1,
+                          "padding_mode": "zeros"
+                        },
+                        "parameters": 82048,
+                        "trainable_parameters": 82048,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "3",
+                      "layer": {
+                        "class": "ReLU",
+                        "config": {
+                          "inplace": false
+                        },
+                        "parameters": 0,
+                        "trainable_parameters": 0,
+                        "children": []
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "attention",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 128,
+                    "out_features": 1
+                  },
+                  "parameters": 128,
+                  "trainable_parameters": 128,
+                  "children": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "protein_encoder",
+          "layer": {
+            "class": "SequenceEncoder",
+            "config": {},
+            "parameters": 0,
+            "trainable_parameters": 0,
+            "children": [
+              {
+                "name": "embedding",
+                "layer": {
+                  "class": "Embedding",
+                  "config": {
+                    "num_embeddings": 22,
+                    "embedding_dim": 64,
+                    "padding_idx": 0,
+                    "norm_type": 2.0,
+                    "scale_grad_by_freq": false,
+                    "sparse": false
+                  },
+                  "parameters": 1408,
+                  "trainable_parameters": 1408,
+                  "children": []
+                }
+              },
+              {
+                "name": "convolutions",
+                "layer": {
+                  "class": "Sequential",
+                  "config": {},
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": [
+                    {
+                      "name": "0",
+                      "layer": {
+                        "class": "Conv1d",
+                        "config": {
+                          "in_channels": 64,
+                          "out_channels": 128,
+                          "kernel_size": [
+                            5
+                          ],
+                          "stride": [
+                            1
+                          ],
+                          "padding": [
+                            2
+                          ],
+                          "dilation": [
+                            1
+                          ],
+                          "transposed": false,
+                          "output_padding": [
+                            0
+                          ],
+                          "groups": 1,
+                          "padding_mode": "zeros"
+                        },
+                        "parameters": 41088,
+                        "trainable_parameters": 41088,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "layer": {
+                        "class": "ReLU",
+                        "config": {
+                          "inplace": false
+                        },
+                        "parameters": 0,
+                        "trainable_parameters": 0,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "2",
+                      "layer": {
+                        "class": "Conv1d",
+                        "config": {
+                          "in_channels": 128,
+                          "out_channels": 128,
+                          "kernel_size": [
+                            5
+                          ],
+                          "stride": [
+                            1
+                          ],
+                          "padding": [
+                            2
+                          ],
+                          "dilation": [
+                            1
+                          ],
+                          "transposed": false,
+                          "output_padding": [
+                            0
+                          ],
+                          "groups": 1,
+                          "padding_mode": "zeros"
+                        },
+                        "parameters": 82048,
+                        "trainable_parameters": 82048,
+                        "children": []
+                      }
+                    },
+                    {
+                      "name": "3",
+                      "layer": {
+                        "class": "ReLU",
+                        "config": {
+                          "inplace": false
+                        },
+                        "parameters": 0,
+                        "trainable_parameters": 0,
+                        "children": []
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "attention",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 128,
+                    "out_features": 1
+                  },
+                  "parameters": 128,
+                  "trainable_parameters": 128,
+                  "children": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "regressor",
+          "layer": {
+            "class": "Sequential",
+            "config": {},
+            "parameters": 0,
+            "trainable_parameters": 0,
+            "children": [
+              {
+                "name": "0",
+                "layer": {
+                  "class": "Dropout",
+                  "config": {
+                    "p": 0.25,
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "1",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 256,
+                    "out_features": 128
+                  },
+                  "parameters": 32896,
+                  "trainable_parameters": 32896,
+                  "children": []
+                }
+              },
+              {
+                "name": "2",
+                "layer": {
+                  "class": "ReLU",
+                  "config": {
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "3",
+                "layer": {
+                  "class": "Dropout",
+                  "config": {
+                    "p": 0.25,
+                    "inplace": false
+                  },
+                  "parameters": 0,
+                  "trainable_parameters": 0,
+                  "children": []
+                }
+              },
+              {
+                "name": "4",
+                "layer": {
+                  "class": "Linear",
+                  "config": {
+                    "in_features": 128,
+                    "out_features": 1
+                  },
+                  "parameters": 129,
+                  "trainable_parameters": 129,
+                  "children": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "input": {
+      "smiles_vocabulary_size": 53,
+      "protein_vocabulary_size": 22,
+      "smiles_sequence_length": 177,
+      "protein_sequence_length": 268,
+      "padding_id": 0,
+      "smiles_unknown_id": 1,
+      "protein_unknown_id": 21,
+      "forward_flow": [
+        "parallel SMILES and protein token encoders",
+        "two Conv1d/ReLU layers per encoder",
+        "separate learned attention pooling",
+        "concatenation",
+        "regression MLP"
+      ]
+    },
+    "source_code": {
+      "path": "models/CNN-Sequence/train.py",
+      "sha256": "96fd3f575f93b85036650078fd647bc86fe47c0640d957641ac6d2b1854647b7"
+    }
+  },
+  "training_config": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "loss": "MSELoss",
+    "max_epochs": 50,
+    "early_stopping_patience": 15,
+    "batch_size": 256,
+    "seed": 42,
+    "device": "cuda"
+  },
+  "validation_metrics": {
+    "rmse": 0.9621133200982352,
+    "mae": 0.7381280064582825,
+    "r2": 0.5674867630004883
+  },
+  "test_metrics": {
+    "rmse": 1.0780484821974667,
+    "mae": 0.826862633228302,
+    "r2": 0.4336719512939453
+  }
+}

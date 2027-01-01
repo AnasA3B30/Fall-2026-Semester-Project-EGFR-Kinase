@@ -1,0 +1,207 @@
+{
+  "dataset_version": "v2.0.0",
+  "created_at_utc": "2027-01-01T14:23:46.113830+00:00",
+  "source": {
+    "path": "D:\\bioinformatics\\IC_50_predictions\\EGFR-Kinase\\data\\raw_versions\\raw-snapshot-2\\EGFR_Kinase_IC50_Raw.csv",
+    "sha256": "0f956b4768036b80f6400d38d39b777ccccfece1ea68c2c4eeb98fbab1921e14",
+    "record_count": 26600,
+    "raw_snapshot_version": "raw-snapshot-2",
+    "raw_snapshot_manifest": {
+      "snapshot_version": "raw-snapshot-2",
+      "downloaded_at_utc": "2027-01-01T14:22:37.337588+00:00",
+      "source": "ChEMBL webresource activity endpoint",
+      "query": {
+        "target_chembl_id": "CHEMBL203",
+        "standard_type": "IC50"
+      },
+      "requested_fields": [
+        "activity_id",
+        "assay_chembl_id",
+        "assay_description",
+        "assay_type",
+        "assay_variant_accession",
+        "assay_variant_mutation",
+        "canonical_smiles",
+        "molecule_chembl_id",
+        "potential_duplicate",
+        "standard_relation",
+        "standard_type",
+        "standard_units",
+        "standard_value",
+        "target_chembl_id"
+      ],
+      "record_count": 26600,
+      "columns": [
+        "activity_id",
+        "assay_chembl_id",
+        "assay_description",
+        "assay_type",
+        "assay_variant_accession",
+        "assay_variant_mutation",
+        "canonical_smiles",
+        "molecule_chembl_id",
+        "potential_duplicate",
+        "relation",
+        "standard_relation",
+        "standard_type",
+        "standard_units",
+        "standard_value",
+        "target_chembl_id",
+        "type",
+        "units",
+        "value",
+        "source_snapshot_version"
+      ],
+      "artifact": {
+        "path": "EGFR_Kinase_IC50_Raw.csv",
+        "sha256": "0f956b4768036b80f6400d38d39b777ccccfece1ea68c2c4eeb98fbab1921e14"
+      }
+    }
+  },
+  "curation": {
+    "steps": [
+      {
+        "step": "No mutants in description",
+        "rule": "Exclude descriptions naming mutants, variants, mutation experiments, or common mutation notation",
+        "input_records": 26600,
+        "retained_records": 18323,
+        "excluded_records": 8277
+      },
+      {
+        "step": "Valid molecule and assay IDs",
+        "rule": "Require non-empty ChEMBL molecule and assay identifiers",
+        "input_records": 18323,
+        "retained_records": 18323,
+        "excluded_records": 0
+      },
+      {
+        "step": "Assay type B only",
+        "rule": "assay_type == 'B'",
+        "input_records": 18323,
+        "retained_records": 16649,
+        "excluded_records": 1674
+      },
+      {
+        "step": "No potential duplicates",
+        "rule": "Retain only ChEMBL potential_duplicate == false",
+        "input_records": 16649,
+        "retained_records": 15099,
+        "excluded_records": 1550
+      },
+      {
+        "step": "No assay variant mutations",
+        "rule": "assay_variant_mutation is empty",
+        "input_records": 15099,
+        "retained_records": 15062,
+        "excluded_records": 37
+      },
+      {
+        "step": "Valid exact IC50 in nM",
+        "rule": "standard_type == IC50, standard_units == nM, standard_relation == '=', standard_value > 0",
+        "input_records": 15062,
+        "retained_records": 10708,
+        "excluded_records": 4354
+      },
+      {
+        "step": "Valid standardized desalted SMILES",
+        "rule": "RDKit Cleanup, largest-fragment parent selection, uncharging, and canonical isomeric SMILES",
+        "input_records": 10708,
+        "retained_records": 10691,
+        "excluded_records": 17
+      },
+      {
+        "step": "Contains carbon atoms",
+        "rule": "At least one atom has atomic number 6",
+        "input_records": 10691,
+        "retained_records": 10690,
+        "excluded_records": 1
+      },
+      {
+        "step": "pIC50 range",
+        "rule": "Strict bounds: 3 < pIC50 < 12",
+        "input_records": 10690,
+        "retained_records": 10644,
+        "excluded_records": 46
+      },
+      {
+        "step": "At least one ring and valid scaffold",
+        "rule": "Non-empty RDKit Bemis-Murcko scaffold",
+        "input_records": 10644,
+        "retained_records": 10643,
+        "excluded_records": 1
+      },
+      {
+        "step": "Final unique molecules",
+        "rule": "Group by desalted canonical isomeric SMILES and use median pIC50",
+        "input_records": 10643,
+        "retained_records": 8529,
+        "excluded_records": 2114
+      }
+    ],
+    "label_aggregation": "Median pIC50 per desalted canonical structure; source values and activity, assay, and molecule IDs are retained as JSON columns."
+  },
+  "split": {
+    "strategy": "deterministic Murcko scaffold holdout",
+    "source": "precomputed split column in modeling CSV",
+    "partitions": {
+      "train": {
+        "rows": 5969,
+        "unique_molecules": 5969,
+        "unique_scaffolds": 2091
+      },
+      "validation": {
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
+      },
+      "test": {
+        "rows": 1280,
+        "unique_molecules": 1280,
+        "unique_scaffolds": 448
+      }
+    },
+    "requested_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "result": {
+    "record_count": 8529,
+    "unique_molecules": 8529,
+    "unique_structures": 8529,
+    "pIC50_min": 3.027797161620936,
+    "pIC50_max": 11.522878745280337
+  },
+  "artifacts": {
+    "EGFR_Kinase_IC50_Curated.csv": {
+      "sha256": "3cc76441c38850cde205b666fb59f4033c8de685baab47ba32664b8fa806da36",
+      "row_count": 8529,
+      "column_count": 18
+    },
+    "EGFR_Kinase_IC50_Features.csv": {
+      "sha256": "9e1c7d7ccdf022ffa814a2f08a67fcd30d922a56394ec1a0014edfc6643fdfb2",
+      "row_count": 8529,
+      "column_count": 2073,
+      "input_path": "D:\\bioinformatics\\IC_50_predictions\\EGFR-Kinase\\data\\versions\\v2.0.0\\EGFR_Kinase_IC50_Curated.csv",
+      "input_sha256": "3cc76441c38850cde205b666fb59f4033c8de685baab47ba32664b8fa806da36",
+      "generator": "data/dataset_creation.py",
+      "generator_sha256": "d87d5c0d43a6effe60fb0f1b6c5809108cf5f13d7bf2841f99e68802c86a466b"
+    },
+    "EGFR_Kinase_IC50_CNN_GNN.csv": {
+      "sha256": "546ef8997d8b614d62079d3d68bb34bb988d4efb0e517021d99c39fb788cf0a9",
+      "row_count": 8529,
+      "column_count": 31,
+      "input_path": "D:\\bioinformatics\\IC_50_predictions\\EGFR-Kinase\\data\\versions\\v2.0.0\\EGFR_Kinase_IC50_Curated.csv",
+      "input_sha256": "3cc76441c38850cde205b666fb59f4033c8de685baab47ba32664b8fa806da36",
+      "generator": "data/prepare_cnn_gnn_dataset.py",
+      "generator_sha256": "568eb2823825a2f7a5f4fb089e7e7c2ef0c9094091fcd69d4e9e2c92b72d3d60"
+    }
+  },
+  "software": {
+    "python": "3.11.0",
+    "pandas": "3.0.3",
+    "rdkit": "2026.09.3"
+  },
+  "updated_at_utc": "2027-01-01T14:25:32.213091+00:00"
+}
