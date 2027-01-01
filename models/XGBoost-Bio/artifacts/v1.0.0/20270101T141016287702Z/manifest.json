@@ -1,0 +1,28 @@
+{
+  "run_id": "20270101T141016287702Z",
+  "model": "XGBoost-Bio",
+  "dataset_version": "v1.0.0",
+  "dataset": {
+    "version": "v1.0.0",
+    "path": "data/versions/v1.0.0/EGFR_Kinase_IC50_Features.csv",
+    "sha256": "de3a60586e70415948d9bf05f35d336ffc02c4e6ae607f915bd70537574f6987",
+    "record_count": 19626,
+    "unique_molecule_ids": 10834,
+    "unique_structures": 10834,
+    "manifest_path": "data/versions/v1.0.0/manifest.json",
+    "manifest_sha256": "c3df41422809e28bf51b01d657e6fa4b285931dceff8383e90a443d9c6c0259a",
+    "curation": null
+  },
+  "artifacts": [
+    {
+      "path": "v1.0.0/20270101T141016287702Z/xgboost.json",
+      "sha256": "068f1c5076fb61ac8e9cce59f07d508442de67a9ed9fa9184c5acf9cfb5d077c",
+      "size_bytes": 8741401
+    },
+    {
+      "path": "v1.0.0/20270101T141016287702Z/feature_columns.joblib",
+      "sha256": "0e15ce9e818c02013c6037ca10a752146a690631330a7d3150b946c6158abe1d",
+      "size_bytes": 27659
+    }
+  ]
+}

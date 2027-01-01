@@ -1,0 +1,23 @@
+{
+  "run_id": "20270101T141436939299Z",
+  "model": "FFN-Bio",
+  "dataset_version": "v1.0.0",
+  "dataset": {
+    "version": "v1.0.0",
+    "path": "data/versions/v1.0.0/EGFR_Kinase_IC50_Features.csv",
+    "sha256": "de3a60586e70415948d9bf05f35d336ffc02c4e6ae607f915bd70537574f6987",
+    "record_count": 19626,
+    "unique_molecule_ids": 10834,
+    "unique_structures": 10834,
+    "manifest_path": "data/versions/v1.0.0/manifest.json",
+    "manifest_sha256": "c3df41422809e28bf51b01d657e6fa4b285931dceff8383e90a443d9c6c0259a",
+    "curation": null
+  },
+  "artifacts": [
+    {
+      "path": "v1.0.0/20270101T141436939299Z/ffn_model.pt",
+      "sha256": "9aa6988af771d220addf6dd7eb85d868195fd7e74e47f6936c8d5d537b588849",
+      "size_bytes": 4556269
+    }
+  ]
+}

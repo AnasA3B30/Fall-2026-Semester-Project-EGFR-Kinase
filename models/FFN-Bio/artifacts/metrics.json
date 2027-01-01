@@ -1,16 +1,16 @@
 {
-  "run_id": "20270101T140609629362Z",
-  "recorded_at_utc": "2027-01-01T14:06:09.645997+00:00",
+  "run_id": "20270101T141436939299Z",
+  "recorded_at_utc": "2027-01-01T14:14:37.071828+00:00",
   "model": "FFN-Bio",
-  "artifact": "v1.0.0/20270101T140609629362Z/ffn_model.pt",
+  "artifact": "v1.0.0/20270101T141436939299Z/ffn_model.pt",
   "artifacts": [
     {
-      "path": "v1.0.0/20270101T140609629362Z/ffn_model.pt",
+      "path": "v1.0.0/20270101T141436939299Z/ffn_model.pt",
       "sha256": "9aa6988af771d220addf6dd7eb85d868195fd7e74e47f6936c8d5d537b588849",
       "size_bytes": 4556269
     }
   ],
-  "artifact_manifest": "v1.0.0/20270101T140609629362Z/manifest.json",
+  "artifact_manifest": "v1.0.0/20270101T141436939299Z/manifest.json",
   "split": {
     "strategy": "deterministic Murcko scaffold holdout",
     "source": "precomputed split column in modeling CSV",
