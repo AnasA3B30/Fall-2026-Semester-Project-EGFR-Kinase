@@ -12,6 +12,10 @@
 | Mashal Fatima | F23BARIN1M01066 |
 | Sami Khilji | F23BARIN1M01083 |
 
+## Note
+
+CSVs not uploaded due to Github size limits
+
 ## Project overview
 
 This project compares machine-learning models that estimate the measured
@@ -52,11 +56,16 @@ still assay-dependent and should not be interpreted as a clinical outcome.
 
 ## Dataset and molecular features
 
-The prepared dataset contains 19,626 EGFR assay records and 10,834 distinct
-molecule identifiers. Repeated measurements are retained as separate records.
-Every record uses the same reference EGFR kinase-domain sequence, so the
-protein sequence itself does not distinguish records in this single-target
-dataset.
+The preserved legacy prepared dataset contains 19,626 EGFR assay records and
+10,834 distinct molecule identifiers; repeated measurements remain separate in
+those original flat files. New curated releases are stored separately under
+`data/versions/<dataset-version>/`, with one row per standardized desalted
+structure and median pIC50 across retained repeated measurements. Their
+manifests record source data, curation counts, checksums, and generated feature
+files. See [data/README.md](./data/README.md) for the curation rules and
+version-creation commands. Every record uses the same reference EGFR
+kinase-domain sequence, so the protein sequence itself does not distinguish
+records in this single-target dataset.
 
 The models use complementary representations of each ligand:
 
@@ -107,11 +116,13 @@ held-out chemical series.
 
 ## Evaluation approach
 
-The training scripts use a deterministic scaffold-grouped 70/15/15
-train/validation/test split. Keeping whole molecular scaffolds together helps
-prevent close chemical series and repeated molecules from appearing in both
-training and evaluation partitions. Validation data is used for model
-selection; the test partition is held out for final evaluation. See
+Dataset creation assigns a deterministic scaffold-grouped 70/15/15
+train/validation/test split and stores it in each model-ready CSV. Keeping
+whole molecular scaffolds together helps prevent close chemical series and
+repeated molecules from appearing in both training and evaluation partitions.
+All model trainers validate and use these fixed labels; validation data is used
+for model selection and the test partition is held out for final evaluation.
+Legacy prepared data are v1.0.0; newly generated data start at v2.0.0. See
 [models/README.md](./models/README.md) for run commands and the split rationale.
 
 

@@ -9,6 +9,7 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors, Lipinski, rdFingerprintGenerator
 
 from versioning import (
+    ensure_new_versioned_artifact,
     record_versioned_artifact,
     validate_version,
     validate_versioned_unique_molecules,
@@ -87,6 +88,7 @@ def create_dataset(
         index=data.index,
     )
     result = pd.concat([data, features, fingerprint_data], axis=1)
+    ensure_new_versioned_artifact(version_dir, output_path, dataset_version)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(output_path, index=False)
     record_versioned_artifact(

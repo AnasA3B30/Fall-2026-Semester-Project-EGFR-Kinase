@@ -17,9 +17,10 @@ if str(ROOT) not in sys.path:
 from models.common import (  # noqa: E402
     REPOSITORY_ROOT,
     describe_model_architecture,
+    dataset_metadata,
     load_data,
     regression_metrics,
-    scaffold_split,
+    load_dataset_splits,
     write_run_metrics,
 )
 
@@ -186,7 +187,11 @@ def main() -> None:
     parser.add_argument(
         "--data",
         type=Path,
-        default=REPOSITORY_ROOT / "data" / "EGFR_Kinase_IC50_CNN_GNN.csv",
+        default=REPOSITORY_ROOT
+        / "data"
+        / "versions"
+        / "v1.0.0"
+        / "EGFR_Kinase_IC50_CNN_GNN.csv",
     )
     parser.add_argument(
         "--output-dir",
@@ -217,8 +222,9 @@ def main() -> None:
             "cnn_protein_vocabulary",
         },
     )
+    dataset_info = dataset_metadata(data, args.data)
     smiles_sequences, protein_sequences, protein_vocabulary = _read_sequences(data)
-    splits, manifest = scaffold_split(data)
+    splits, manifest = load_dataset_splits(data)
     training_tokens = {
         token
         for index in splits["train"]
@@ -341,6 +347,7 @@ def main() -> None:
     torch.save(
         {
             "state_dict": model.state_dict(),
+            "dataset": dataset_info,
             "smiles_vocabulary": smiles_vocabulary,
             "protein_vocabulary": protein_vocabulary,
             "max_smiles_length": max_smiles_length,
@@ -387,6 +394,7 @@ def main() -> None:
             "seed": 42,
             "device": str(device),
         },
+        dataset=dataset_info,
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir} (device: {device})")

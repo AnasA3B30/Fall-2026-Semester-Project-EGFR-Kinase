@@ -19,9 +19,10 @@ from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
     describe_model_architecture,
+    dataset_metadata,
     load_data,
     regression_metrics,
-    scaffold_split,
+    load_dataset_splits,
     write_run_metrics,
 )
 
@@ -67,7 +68,11 @@ def main() -> None:
     parser.add_argument(
         "--data",
         type=Path,
-        default=REPOSITORY_ROOT / "data" / "EGFR_Kinase_IC50_Features.csv",
+        default=REPOSITORY_ROOT
+        / "data"
+        / "versions"
+        / "v1.0.0"
+        / "EGFR_Kinase_IC50_Features.csv",
     )
     parser.add_argument(
         "--output-dir",
@@ -84,12 +89,13 @@ def main() -> None:
         parser.error("--epochs, --batch-size, and --patience must be positive")
 
     data = load_data(args.data, set(FEATURE_COLUMNS))
+    dataset_info = dataset_metadata(data, args.data)
     features = _feature_columns(data)
     matrix = data[features].to_numpy(dtype=np.float32)
     if not np.isfinite(matrix).all():
         raise ValueError("Descriptor and fingerprint features must be finite")
     labels = data["pIC50"].to_numpy(dtype=np.float32)
-    splits, manifest = scaffold_split(data)
+    splits, manifest = load_dataset_splits(data)
 
     scaler = StandardScaler()
     train_indices = splits["train"]
@@ -162,6 +168,7 @@ def main() -> None:
     torch.save(
         {
             "state_dict": model.state_dict(),
+            "dataset": dataset_info,
             "input_size": matrix.shape[1],
             "dropout": args.dropout,
             "feature_columns": features,
@@ -197,6 +204,7 @@ def main() -> None:
             "dropout": args.dropout,
             "device": str(device),
         },
+        dataset=dataset_info,
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir} (device: {device})")

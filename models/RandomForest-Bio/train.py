@@ -17,9 +17,10 @@ from models.common import (  # noqa: E402
     FEATURE_COLUMNS,
     REPOSITORY_ROOT,
     describe_model_architecture,
+    dataset_metadata,
     load_data,
     regression_metrics,
-    scaffold_split,
+    load_dataset_splits,
     write_run_metrics,
 )
 
@@ -39,7 +40,11 @@ def main() -> None:
     parser.add_argument(
         "--data",
         type=Path,
-        default=REPOSITORY_ROOT / "data" / "EGFR_Kinase_IC50_Features.csv",
+        default=REPOSITORY_ROOT
+        / "data"
+        / "versions"
+        / "v1.0.0"
+        / "EGFR_Kinase_IC50_Features.csv",
     )
     parser.add_argument(
         "--output-dir",
@@ -54,12 +59,13 @@ def main() -> None:
         parser.error("--n-estimators and --min-samples-leaf must be positive")
 
     data = load_data(args.data, set(FEATURE_COLUMNS))
+    dataset_info = dataset_metadata(data, args.data)
     features = _feature_columns(data)
     matrix = data[features].to_numpy(dtype=np.float32)
     if not np.isfinite(matrix).all():
         raise ValueError("Descriptor and fingerprint features must be finite")
     labels = data["pIC50"].to_numpy(dtype=np.float32)
-    splits, manifest = scaffold_split(data)
+    splits, manifest = load_dataset_splits(data)
 
     model = RandomForestRegressor(
         n_estimators=args.n_estimators,
@@ -81,7 +87,10 @@ def main() -> None:
 
     artifact_name = "random_forest.joblib"
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": model, "feature_columns": features}, args.output_dir / artifact_name)
+    joblib.dump(
+        {"model": model, "feature_columns": features, "dataset": dataset_info},
+        args.output_dir / artifact_name,
+    )
     write_run_metrics(
         args.output_dir,
         "RandomForest-Bio",
@@ -98,6 +107,7 @@ def main() -> None:
             source_file=Path(__file__),
         ),
         training_config={"seed": 42},
+        dataset=dataset_info,
     )
     print(f"Test metrics: {test_metrics}")
     print(f"Saved artifacts to {args.output_dir}")

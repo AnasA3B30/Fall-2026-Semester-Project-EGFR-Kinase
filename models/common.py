@@ -1,4 +1,4 @@
-"""Shared data loading, scaffold splitting, and evaluation helpers."""
+"""Shared data loading, stored split validation, and evaluation helpers."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -9,9 +9,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from rdkit import Chem
-from rdkit.Chem.Scaffolds import MurckoScaffold
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+from data.splitting import SPLIT_NAMES, split_summary
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -134,6 +134,93 @@ def describe_model_architecture(
     return architecture
 
 
+def dataset_metadata(data: pd.DataFrame, path: Path) -> dict[str, Any]:
+    """Identify exact input bytes and their registered dataset version."""
+    resolved_path = path.resolve()
+    versions = (
+        data["dataset_version"].dropna().astype(str).unique().tolist()
+        if "dataset_version" in data.columns
+        else []
+    )
+    if len(versions) > 1:
+        raise ValueError(f"{path} contains multiple dataset versions: {versions}")
+
+    manifest_path = resolved_path.parent / "manifest.json"
+    manifest = (
+        json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest_path.is_file()
+        else None
+    )
+    manifest_version = (
+        manifest.get("dataset_version") if manifest is not None else None
+    )
+    if versions and manifest_version and versions[0] != manifest_version:
+        raise ValueError(
+            f"Dataset row version {versions[0]!r} does not match manifest "
+            f"version {manifest_version!r}"
+        )
+    version = (
+        versions[0]
+        if versions
+        else manifest_version or "legacy-unversioned"
+    )
+    data_hash = hashlib.sha256()
+    with resolved_path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            data_hash.update(chunk)
+    sha256 = data_hash.hexdigest()
+
+    manifest_artifact = None
+    if manifest is not None:
+        artifact_name = resolved_path.name
+        manifest_artifact = manifest.get("artifacts", {}).get(artifact_name)
+        if manifest_version and manifest_artifact is None:
+            raise ValueError(
+                f"Dataset manifest does not register input artifact {artifact_name!r}"
+            )
+        if manifest_artifact and manifest_artifact.get("sha256") != sha256:
+            raise ValueError(
+                f"Dataset checksum mismatch for {resolved_path}; regenerate or "
+                "create a new dataset version"
+            )
+
+    try:
+        display_path = resolved_path.relative_to(REPOSITORY_ROOT).as_posix()
+    except ValueError:
+        display_path = str(resolved_path)
+    result: dict[str, Any] = {
+        "version": version,
+        "path": display_path,
+        "sha256": sha256,
+        "record_count": int(len(data)),
+        "unique_molecule_ids": (
+            int(data["molecule_chembl_id"].nunique())
+            if "molecule_chembl_id" in data.columns
+            else None
+        ),
+        "unique_structures": (
+            int(data["canonical_smiles"].nunique())
+            if "canonical_smiles" in data.columns
+            else None
+        ),
+    }
+    if manifest is not None:
+        result["manifest_path"] = (
+            manifest_path.relative_to(REPOSITORY_ROOT).as_posix()
+            if manifest_path.is_relative_to(REPOSITORY_ROOT)
+            else str(manifest_path)
+        )
+        result["manifest_sha256"] = hashlib.sha256(
+            manifest_path.read_bytes()
+        ).hexdigest()
+        result["curation"] = manifest.get("curation")
+    else:
+        result["curation"] = {
+            "status": "unversioned legacy dataset; curation provenance unavailable"
+        }
+    return result
+
+
 def load_data(path: Path, required_columns: set[str]) -> pd.DataFrame:
     """Load and validate a modeling CSV without silently dropping records."""
     data = pd.read_csv(path)
@@ -159,103 +246,17 @@ def load_data(path: Path, required_columns: set[str]) -> pd.DataFrame:
     return data
 
 
-def _scaffold_keys(data: pd.DataFrame) -> list[str]:
-    """Return Murcko scaffold groups, isolating acyclic molecules by structure."""
-    keys: list[str] = []
-    molecule_scaffolds: dict[str, str] = {}
-    for row_number, (molecule_id, smiles) in enumerate(
-        zip(data["molecule_chembl_id"], data["canonical_smiles"]), start=1
-    ):
-        molecule = Chem.MolFromSmiles(str(smiles))
-        if molecule is None:
-            raise ValueError(f"Invalid canonical_smiles in row {row_number}")
-        scaffold = MurckoScaffold.MurckoScaffoldSmiles(mol=molecule)
-        if not scaffold:
-            scaffold = f"ACYCLIC:{Chem.MolToSmiles(molecule, canonical=True)}"
-        previous = molecule_scaffolds.setdefault(str(molecule_id), scaffold)
-        if previous != scaffold:
-            raise ValueError(
-                f"Molecule {molecule_id} maps to multiple scaffold groups"
-            )
-        keys.append(scaffold)
-    return keys
-
-
-def scaffold_split(
+def load_dataset_splits(
     data: pd.DataFrame,
-    validation_fraction: float = 0.15,
-    test_fraction: float = 0.15,
 ) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
-    """Make deterministic row-balanced splits without separating scaffold groups."""
-    if validation_fraction <= 0 or test_fraction <= 0:
-        raise ValueError("Validation and test fractions must both be positive")
-    if validation_fraction + test_fraction >= 1:
-        raise ValueError("Validation and test fractions must sum to less than one")
-
-    scaffold_keys = _scaffold_keys(data)
-    group_rows: dict[str, list[int]] = {}
-    for row_index, scaffold in enumerate(scaffold_keys):
-        group_rows.setdefault(scaffold, []).append(row_index)
-
-    names = ("train", "validation", "test")
-    fractions = (
-        1.0 - validation_fraction - test_fraction,
-        validation_fraction,
-        test_fraction,
-    )
-    targets = [len(data) * fraction for fraction in fractions]
-    assigned = [0, 0, 0]
-    rows_by_split: dict[str, list[int]] = {name: [] for name in names}
-
-    # Largest groups are placed first; ties are broken by scaffold name.
-    ordered_groups = sorted(group_rows.items(), key=lambda item: (-len(item[1]), item[0]))
-    for scaffold, row_indices in ordered_groups:
-        split_index = max(
-            range(len(names)),
-            key=lambda index: (targets[index] - assigned[index]) / targets[index],
-        )
-        rows_by_split[names[split_index]].extend(row_indices)
-        assigned[split_index] += len(row_indices)
-
+    """Load and validate precomputed partition labels from a modeling CSV."""
+    split_manifest = split_summary(data)
+    labels = data["split"].astype(str).to_numpy()
     splits = {
-        name: np.asarray(sorted(rows_by_split[name]), dtype=np.int64)
-        for name in names
+        name: np.flatnonzero(labels == name).astype(np.int64)
+        for name in SPLIT_NAMES
     }
-    if any(len(splits[name]) == 0 for name in names):
-        raise ValueError(
-            "The scaffold groups are too few to create non-empty train, "
-            "validation, and test partitions"
-        )
-
-    scaffold_sets = {
-        name: {scaffold_keys[index] for index in indices}
-        for name, indices in splits.items()
-    }
-    for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
-        if scaffold_sets[left] & scaffold_sets[right]:
-            raise RuntimeError(f"Scaffold leakage detected between {left} and {right}")
-
-    molecule_sets = {
-        name: set(data.iloc[indices]["molecule_chembl_id"].astype(str))
-        for name, indices in splits.items()
-    }
-    for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
-        if molecule_sets[left] & molecule_sets[right]:
-            raise RuntimeError(f"Molecule leakage detected between {left} and {right}")
-
-    manifest = {
-        "strategy": "deterministic Murcko scaffold holdout",
-        "requested_fractions": dict(zip(names, fractions)),
-        "partitions": {
-            name: {
-                "rows": int(len(indices)),
-                "unique_molecules": int(len(molecule_sets[name])),
-                "unique_scaffolds": int(len(scaffold_sets[name])),
-            }
-            for name, indices in splits.items()
-        },
-    }
-    return splits, manifest
+    return splits, split_manifest
 
 
 def regression_metrics(actual: np.ndarray, predicted: np.ndarray) -> dict[str, float]:
@@ -276,6 +277,7 @@ def write_run_metrics(
     artifact_name: str,
     architecture: dict[str, Any],
     training_config: dict[str, Any],
+    dataset: dict[str, Any],
 ) -> None:
     """Write a latest report and an immutable architecture-aware run history."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -289,6 +291,7 @@ def write_run_metrics(
         "model": model_name,
         "artifact": artifact_name,
         "split": split_manifest,
+        "dataset": dataset,
         "architecture": architecture,
         "training_config": training_config,
         "validation_metrics": validation_metrics,

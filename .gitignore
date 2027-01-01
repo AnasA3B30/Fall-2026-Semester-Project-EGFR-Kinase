@@ -1,3 +1,7 @@
 .vscode
 *.csv
+!data/legacy/**/*.csv
+!data/raw_versions/**/*.csv
+!data/versions/**/*.csv
 models/RandomForest-Bio/artifacts/*.joblib
+__pycache__

@@ -270,5 +270,21 @@
   "training_config": {
     "availability": "Not captured in this original run report"
   },
-  "architecture_snapshot_note": "Reconstructed from the saved artifact and current trainer architecture; neural checkpoints loaded with strict state-dict matching. The original training run did not record a source hash or architecture snapshot."
+  "architecture_snapshot_note": "Reconstructed from the saved artifact and current trainer architecture; neural checkpoints loaded with strict state-dict matching. The original training run did not record a source hash or architecture snapshot.",
+  "dataset": {
+    "version": "legacy-unversioned",
+    "path": "data/legacy/EGFR_Kinase_IC50_CNN_GNN.csv",
+    "path_was_inferred": true,
+    "sha256": "4a42d4d3ffd83abe97818a7e1054b7a3ad66e04ff45c170002270baf1e503683",
+    "record_count": 19626,
+    "unique_molecule_ids": 10834,
+    "unique_structures": 10834,
+    "manifest_path": null,
+    "manifest_sha256": null,
+    "curation": {
+      "status": "unavailable; legacy source predates versioned curation"
+    },
+    "provenance_note": "Inferred from the trainer default input path; the historical run did not record its --data argument, so a custom input cannot be ruled out."
+  },
+  "dataset_metadata_provenance": "Inferred from the trainer default input path; the historical run did not record its --data argument, so a custom input cannot be ruled out."
 }

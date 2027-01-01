@@ -11,6 +11,7 @@ from rdkit import Chem
 from rdkit.Chem import rdchem
 
 from versioning import (
+    ensure_new_versioned_artifact,
     record_versioned_artifact,
     validate_version,
     validate_versioned_unique_molecules,
@@ -249,6 +250,7 @@ def create_dataset(
     prepared = pd.concat(
         [data.reset_index(drop=True), pd.DataFrame(prepared_rows)], axis=1
     )
+    ensure_new_versioned_artifact(version_dir, output_path, dataset_version)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prepared.to_csv(output_path, index=False)
     record_versioned_artifact(

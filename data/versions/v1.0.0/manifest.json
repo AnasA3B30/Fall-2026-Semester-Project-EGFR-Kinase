@@ -1,0 +1,61 @@
+{
+  "dataset_version": "v1.0.0",
+  "created_at_utc": "2027-01-01T13:24:28.323502+00:00",
+  "source": {
+    "type": "legacy prepared datasets",
+    "files": {
+      "EGFR_Kinase_IC50_Features.csv": {
+        "path": "D:\\bioinformatics\\IC_50_predictions\\EGFR-Kinase\\data\\legacy\\EGFR_Kinase_IC50_Features.csv",
+        "sha256": "a156eeb9cae6c917e69d75de0a45c258e9d96d50eaeec4d73f6e39f26fa7a602",
+        "record_count": 19626
+      },
+      "EGFR_Kinase_IC50_CNN_GNN.csv": {
+        "path": "D:\\bioinformatics\\IC_50_predictions\\EGFR-Kinase\\data\\legacy\\EGFR_Kinase_IC50_CNN_GNN.csv",
+        "sha256": "4a42d4d3ffd83abe97818a7e1054b7a3ad66e04ff45c170002270baf1e503683",
+        "record_count": 19626
+      }
+    }
+  },
+  "split": {
+    "strategy": "deterministic Murcko scaffold holdout",
+    "source": "precomputed split column in modeling CSV",
+    "partitions": {
+      "train": {
+        "rows": 13738,
+        "unique_molecules": 7740,
+        "unique_scaffolds": 2695
+      },
+      "validation": {
+        "rows": 2944,
+        "unique_molecules": 1493,
+        "unique_scaffolds": 574
+      },
+      "test": {
+        "rows": 2944,
+        "unique_molecules": 1601,
+        "unique_scaffolds": 575
+      }
+    },
+    "requested_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "artifacts": {
+    "EGFR_Kinase_IC50_Features.csv": {
+      "sha256": "de3a60586e70415948d9bf05f35d336ffc02c4e6ae607f915bd70537574f6987",
+      "row_count": 19626,
+      "column_count": 2070
+    },
+    "EGFR_Kinase_IC50_CNN_GNN.csv": {
+      "sha256": "22bf95906a7042dfb08c717c4321b944b6bdbff8ce75ca54058d37f3fbca5348",
+      "row_count": 19626,
+      "column_count": 28
+    }
+  },
+  "software": {
+    "python": "3.11.0",
+    "pandas": "3.0.3"
+  }
+}

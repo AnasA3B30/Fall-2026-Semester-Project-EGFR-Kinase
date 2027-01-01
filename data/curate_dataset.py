@@ -14,14 +14,15 @@ from rdkit import Chem
 from rdkit.Chem.MolStandardize import rdMolStandardize
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
+from splitting import assign_scaffold_splits
 from versioning import sha256_file, validate_version, write_json
 
 
 DATA_DIR = Path(__file__).resolve().parent
-DEFAULT_RAW_INPUT = DATA_DIR / "EGFR_Kinase_IC50.csv"
+DEFAULT_RAW_INPUT = DATA_DIR / "legacy" / "EGFR_Kinase_IC50.csv"
 DEFAULT_VERSIONS_DIR = DATA_DIR / "versions"
 MUTATION_DESCRIPTION = re.compile(
-    r"\b(mutant|mutants|mutation|mutations|mutagenesis|mutated|variant|variants)\b"
+    r"\b(?:mutant|mutants|mutation|mutations|mutagenesis|mutated|variant|variants)\b"
     r"|\b[A-Z]\d{2,4}[A-Z]\b"
     r"|\bexon\s*19\s*(?:deletion|del)\b",
     flags=re.IGNORECASE,
@@ -303,6 +304,7 @@ def create_version(
 
     raw = pd.read_csv(input_path)
     curated, steps = curate_records(raw, version)
+    curated, split_manifest = assign_scaffold_splits(curated)
     output_path = version_dir / "EGFR_Kinase_IC50_Curated.csv"
     version_dir.mkdir(parents=True)
     curated.to_csv(output_path, index=False)
@@ -335,6 +337,7 @@ def create_version(
                 "activity, assay, and molecule IDs are retained as JSON columns."
             ),
         },
+        "split": split_manifest,
         "result": {
             "record_count": int(len(curated)),
             "unique_molecules": int(curated["molecule_chembl_id"].nunique()),

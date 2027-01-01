@@ -32,6 +32,27 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def ensure_new_versioned_artifact(
+    version_dir: Path, artifact_path: Path, version: str
+) -> None:
+    manifest_path = version_dir / "manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(
+            f"Missing dataset manifest for version {version}: {manifest_path}"
+        )
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("dataset_version") != version or version_dir.name != version:
+        raise ValueError(
+            f"Dataset manifest and directory must both match version {version!r}"
+        )
+    artifact_name = artifact_path.resolve().relative_to(version_dir.resolve()).as_posix()
+    if artifact_path.exists() or artifact_name in manifest.get("artifacts", {}):
+        raise FileExistsError(
+            f"Refusing to overwrite {artifact_name} in immutable dataset version "
+            f"{version}; create a new dataset version"
+        )
+
+
 def record_versioned_artifact(
     version_dir: Path,
     artifact_path: Path,

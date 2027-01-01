@@ -10,9 +10,13 @@ sequence. It provides two alternative ligand inputs:
 - an atom-and-bond graph for a graph neural network (GNN).
 
 Both representations are paired with the same target sequence and pIC50 label.
-The prepared file is [EGFR_Kinase_IC50_CNN_GNN.csv](./EGFR_Kinase_IC50_CNN_GNN.csv).
-It is generated from [EGFR_Kinase_IC50_Filtered.csv](./EGFR_Kinase_IC50_Filtered.csv)
-by [prepare_cnn_gnn_dataset.py](./prepare_cnn_gnn_dataset.py).
+The counts and flat-file paths below describe the preserved **legacy** prepared
+file, [EGFR_Kinase_IC50_CNN_GNN.csv](./legacy/EGFR_Kinase_IC50_CNN_GNN.csv),
+generated from
+[EGFR_Kinase_IC50_Filtered.csv](./legacy/EGFR_Kinase_IC50_Filtered.csv). New
+versioned datasets use the stricter curation workflow in
+[README.md](./README.md) and contain one row per standardized desalted
+structure.
 
 ## Dataset contents
 
@@ -91,12 +95,20 @@ different protein sequence for each assay, so a single documented reference
 sequence is used consistently. This choice should be revisited if assay-specific
 construct or mutation data become available.
 
-### Retain assay rows
+### Legacy assay rows and versioned molecule labels
 
-Each measurement remains a separate row to preserve its assay identifier,
-conditions as represented in the source, and measured label. Repeated molecules
-are not silently collapsed: their pIC50 values can differ between measurements.
-This also means rows are not necessarily statistically independent.
+In the legacy prepared CSV, each measurement remains a separate row to preserve
+its assay identifier, conditions as represented in the source, and measured
+label. Repeated molecules are not collapsed, so rows are not necessarily
+statistically independent. The legacy file lacks metadata required by the
+curation checklist and is not considered to have passed that curation.
+
+For versioned releases, the curation pipeline filters the source records,
+standardizes and desalts structures, and aggregates repeated measurements by
+median pIC50 per canonical desalted structure. Contributing source molecule,
+assay, and activity IDs and original IC50 values remain in JSON columns. The
+version manifest records the filter counts and hashes; see
+[data/README.md](./README.md) for all filter rules and commands.
 
 ### CNN tokens and GNN graph
 
@@ -211,15 +223,16 @@ bond_features = json.loads(row["gnn_bond_features"])
 
 The decoded arrays are Python lists; convert them to the tensor types required by
 the selected framework. Batch graphs with a graph-aware loader, or pad sequences
-inside a CNN data loader. The CSV generator intentionally does not choose a
-framework, split the data, scale labels, or pad sequences.
+inside a CNN data loader. The CSV generator does not choose a framework, scale labels, or pad sequences.
+It preserves the precomputed `split` column created during curation.
 
 ## Validation and modeling cautions
 
 - The preparation script requires valid canonical SMILES and finite pIC50 labels;
   it raises an error rather than emitting a success-shaped row with missing
   molecular features.
-- Use a **molecule/scaffold-grouped split**, not a random row split. The same
+- Use the CSV's **precomputed molecule/scaffold-grouped split**, not a random row
+split. The same
   molecule can occur in multiple assay rows, and related chemical scaffolds can
   otherwise appear in both training and evaluation sets, inflating performance.
 - Build learned token vocabularies and fit any feature scaling on the training
@@ -228,8 +241,10 @@ framework, split the data, scale labels, or pad sequences.
   reflect this dataset's assay records and do not by themselves establish
   performance on other targets, assay protocols, or chemical series.
 
-To regenerate the prepared CSV from the repository root:
+To generate this input for a new dataset version, first download and curate the
+source as described in [data/README.md](./README.md), then run from the
+repository root:
 
 ```powershell
-python .\data\prepare_cnn_gnn_dataset.py
+python .\data\prepare_cnn_gnn_dataset.py --version v2.0.0
 ```
