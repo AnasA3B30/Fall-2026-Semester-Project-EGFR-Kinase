@@ -12,6 +12,7 @@ python .\models\GNN-Attention\train.py
 python .\models\FFN-Bio\train.py
 python .\models\RandomForest-Bio\train.py
 python .\models\XGBoost-Bio\train.py
+python .\models\Mean-Baseline\train.py
 ```
 
 By default, the sequence CNN and attention GNN use
@@ -63,6 +64,10 @@ data only. Validation metrics are for model selection; test metrics are the
 held-out estimate. Metrics reported are RMSE, MAE, and R2 on pIC50. The
 epoch-based neural trainers print per-epoch training MSE (`train_loss`)
 alongside validation RMSE. The tree models do not use epochs.
+
+The mean baseline predicts the average pIC50 from the training partition for
+every row and ignores molecular features. It uses the same stored split and
+metrics/artifact reporting as the other trainers.
 
 The legacy flat dataset had 19,626 assay records, 10,834 molecule IDs, and
 2,042 assays. 4,049 molecules appeared in multiple assays, including one
